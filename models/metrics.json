@@ -1,0 +1,145 @@
+{
+  "selected_model": "SoftVotingEnsemble (LogisticRegression + RandomForest + LightGBM)",
+  "dataset_summary": {
+    "total_diseases": 66,
+    "total_symptoms": 168,
+    "train_samples": 8448,
+    "test_samples": 2112,
+    "partial_test_samples": 2112,
+    "category_counts": {
+      "Infectious & Tropical": 13,
+      "Day-to-Day & Common": 15,
+      "Chronic, Metabolic & Organ": 14,
+      "Brain & Neurological": 14,
+      "Oncology (Cancer)": 10
+    }
+  },
+  "full_test_metrics": {
+    "top1_accuracy": 0.955,
+    "top3_accuracy": 0.9886,
+    "top5_accuracy": 0.9967,
+    "macro_f1": 0.9546,
+    "log_loss": 0.2001,
+    "per_category": {
+      "Brain & Neurological": {
+        "samples": 448,
+        "top1_accuracy": 0.9643,
+        "top3_accuracy": 0.9955
+      },
+      "Chronic, Metabolic & Organ": {
+        "samples": 448,
+        "top1_accuracy": 0.9777,
+        "top3_accuracy": 0.9978
+      },
+      "Day-to-Day & Common": {
+        "samples": 480,
+        "top1_accuracy": 0.9792,
+        "top3_accuracy": 1.0
+      },
+      "Infectious & Tropical": {
+        "samples": 416,
+        "top1_accuracy": 0.8798,
+        "top3_accuracy": 0.9543
+      },
+      "Oncology (Cancer)": {
+        "samples": 320,
+        "top1_accuracy": 0.9719,
+        "top3_accuracy": 0.9938
+      }
+    }
+  },
+  "partial_test_metrics": {
+    "top1_accuracy": 0.7689,
+    "top3_accuracy": 0.9186,
+    "top5_accuracy": 0.9616,
+    "macro_f1": 0.7682,
+    "log_loss": 0.8072,
+    "per_category": {
+      "Brain & Neurological": {
+        "samples": 448,
+        "top1_accuracy": 0.7589,
+        "top3_accuracy": 0.904
+      },
+      "Chronic, Metabolic & Organ": {
+        "samples": 448,
+        "top1_accuracy": 0.8371,
+        "top3_accuracy": 0.971
+      },
+      "Day-to-Day & Common": {
+        "samples": 480,
+        "top1_accuracy": 0.8542,
+        "top3_accuracy": 0.9563
+      },
+      "Infectious & Tropical": {
+        "samples": 416,
+        "top1_accuracy": 0.601,
+        "top3_accuracy": 0.8438
+      },
+      "Oncology (Cancer)": {
+        "samples": 320,
+        "top1_accuracy": 0.7781,
+        "top3_accuracy": 0.9062
+      }
+    }
+  },
+  "model_comparison_full": {
+    "LogisticRegression": {
+      "top1_accuracy": 0.9631,
+      "top3_accuracy": 0.9934,
+      "top5_accuracy": 0.9972,
+      "macro_f1": 0.9628,
+      "log_loss": 0.169
+    },
+    "RandomForest": {
+      "top1_accuracy": 0.9451,
+      "top3_accuracy": 0.9901,
+      "top5_accuracy": 0.9967,
+      "macro_f1": 0.9443,
+      "log_loss": 0.4612
+    },
+    "LightGBM": {
+      "top1_accuracy": 0.9451,
+      "top3_accuracy": 0.9844,
+      "top5_accuracy": 0.9929,
+      "macro_f1": 0.9446,
+      "log_loss": 0.2662
+    },
+    "SoftVotingEnsemble": {
+      "top1_accuracy": 0.955,
+      "top3_accuracy": 0.9886,
+      "top5_accuracy": 0.9967,
+      "macro_f1": 0.9546,
+      "log_loss": 0.2001
+    }
+  },
+  "model_comparison_partial": {
+    "LogisticRegression": {
+      "top1_accuracy": 0.795,
+      "top3_accuracy": 0.937,
+      "top5_accuracy": 0.9669,
+      "macro_f1": 0.7931,
+      "log_loss": 0.8248
+    },
+    "RandomForest": {
+      "top1_accuracy": 0.7699,
+      "top3_accuracy": 0.9167,
+      "top5_accuracy": 0.9598,
+      "macro_f1": 0.7606,
+      "log_loss": 1.0647
+    },
+    "LightGBM": {
+      "top1_accuracy": 0.7528,
+      "top3_accuracy": 0.8935,
+      "top5_accuracy": 0.937,
+      "macro_f1": 0.7535,
+      "log_loss": 1.4089
+    },
+    "SoftVotingEnsemble": {
+      "top1_accuracy": 0.7689,
+      "top3_accuracy": 0.9186,
+      "top5_accuracy": 0.9616,
+      "macro_f1": 0.7682,
+      "log_loss": 0.8072
+    }
+  }
+}

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedPredict ML — Multi-Category Disease Prediction &amp; Triage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">+</div>
+        <div>
+          <h1>MedPredict ML</h1>
+          <p class="subtitle">Multi-Category Symptom Intelligence &bull; Day-to-Day, Oncology &amp; Brain/Neurological</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="datasetBadge" class="stat-pill">Loading model...</span>
+        <button id="toggleBenchmarksBtn" class="btn btn-outline-light" type="button">
+          Model &amp; Benchmarks
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Collapsible Model Benchmarks Drawer -->
+    <section id="benchmarksDrawer" class="card benchmarks-drawer hidden" aria-label="Model Benchmarks">
+      <div class="drawer-header">
+        <div>
+          <h2>Model Architecture &amp; Validation Benchmarks</h2>
+          <p id="modelSubtitle" class="muted">Calibrated Soft-Voting Ensemble (Logistic Regression + Random Forest + LightGBM)</p>
+        </div>
+        <button id="closeBenchmarksBtn" class="btn-icon" type="button" aria-label="Close benchmarks">&times;</button>
+      </div>
+      <div id="benchmarksGrid" class="kpi-grid"></div>
+      <div class="benchmarks-split">
+        <div>
+          <h3>Disease Coverage by Category</h3>
+          <div id="categoryCoverageList" class="coverage-list"></div>
+        </div>
+        <div>
+          <h3>Classifier Comparison (Held-Out Test Set)</h3>
+          <div class="table-wrap">
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Full Top-1</th>
+                  <th>Full Top-3</th>
+                  <th>Macro F1</th>
+                  <th>Partial (2–3 Sym) Top-3</th>
+                </tr>
+              </thead>
+              <tbody id="modelComparisonBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- LEFT COLUMN: SYMPTOM INPUT -->
+      <section class="panel-left">
+        <div class="card">
+          <div class="card-header">
+            <h2>1. Describe or Select Symptoms</h2>
+            <span class="badge-soft">Hybrid NLP + Picker</span>
+          </div>
+
+          <!-- Quick Clinical Presets -->
+          <div class="presets-block">
+            <label class="field-label">Quick Clinical Scenarios (1-Click Test)</label>
+            <div id="presetsContainer" class="presets-row"></div>
+          </div>
+
+          <!-- Free-Text NLP Input -->
+          <div class="nlp-block">
+            <div class="label-row">
+              <label for="freeTextInput" class="field-label">Free-Text Symptom Description</label>
+              <span class="hint-text">Supports natural language &amp; negations (e.g., "no fever")</span>
+            </div>
+            <textarea
+              id="freeTextInput"
+              rows="3"
+              placeholder="Example: Waking up with headaches in the morning, blurry vision, vomiting, and had a seizure, but no fever..."
+            ></textarea>
+            <div class="nlp-actions">
+              <button id="extractBtn" class="btn btn-secondary" type="button">
+                Extract Symptoms from Text
+              </button>
+              <span id="nlpFeedback" class="nlp-feedback"></span>
+            </div>
+            <div id="negatedTray" class="negated-tray hidden"></div>
+          </div>
+
+          <!-- Active Selected Symptoms Tray -->
+          <div class="selected-block">
+            <div class="label-row">
+              <span class="field-label">
+                Selected Symptoms <span id="selectedCount" class="count-pill">0</span>
+              </span>
+              <button id="clearAllBtn" class="link-btn" type="button">Clear all</button>
+            </div>
+            <div id="selectedChips" class="selected-chips">
+              <span class="empty-chips-hint">No symptoms selected yet. Pick below or describe above.</span>
+            </div>
+          </div>
+
+          <!-- Searchable Body-System Symptom Picker -->
+          <div class="picker-block">
+            <div class="picker-controls">
+              <input
+                id="symptomSearch"
+                type="search"
+                class="search-input"
+                placeholder="Search 168+ symptoms (e.g., seizure, coughing blood, fever, tremor)..."
+                autocomplete="off"
+              />
+            </div>
+            <div id="systemTabs" class="system-tabs" role="tablist"></div>
+            <div id="symptomGrid" class="symptom-grid" aria-live="polite"></div>
+          </div>
+
+          <!-- Submit Action Footer -->
+          <div class="analyze-footer">
+            <div class="topk-control">
+              <label for="topKSelect">Results:</label>
+              <select id="topKSelect">
+                <option value="5" selected>Top 5</option>
+                <option value="8">Top 8</option>
+              </select>
+            </div>
+            <button id="analyzeBtn" class="btn btn-primary btn-lg" type="button">
+              Analyze Symptoms
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: RESULTS & TRIAGE -->
+      <section class="panel-right">
+        <!-- Initial Empty State -->
+        <div id="emptyStateCard" class="card empty-state">
+          <div class="empty-illustration" aria-hidden="true">🩺</div>
+          <h2>Clinical Differential &amp; Triage Dashboard</h2>
+          <p>
+            Select symptoms from the categorized picker or type how you feel in plain English.
+            Our calibrated ensemble evaluates <strong>66 conditions</strong> spanning:
+          </p>
+          <div class="domain-pills">
+            <span class="cat-badge cat-day">Day-to-Day &amp; Common</span>
+            <span class="cat-badge cat-onco">Oncology (Cancer)</span>
+            <span class="cat-badge cat-neuro">Brain &amp; Neurological</span>
+            <span class="cat-badge cat-inf">Infectious &amp; Tropical</span>
+            <span class="cat-badge cat-chron">Chronic &amp; Organ</span>
+          </div>
+          <p class="muted small">
+            Tip: Click any <strong>Quick Clinical Scenario</strong> on the left to see day-to-day, neurological emergency, and oncology screening outputs immediately.
+          </p>
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsContainer" class="results-stack hidden">
+          <!-- Urgency Triage Banner -->
+          <div id="triageBanner" class="card triage-banner"></div>
+
+          <!-- Category Probability Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Probability Distribution Across Disease Categories</h3>
+            </div>
+            <div id="categoryBars" class="category-bars"></div>
+          </div>
+
+          <!-- Serious Condition Watch (Oncology & Brain/Neurological >= 5%) -->
+          <div id="specialistWatchCard" class="card watch-card hidden">
+            <div class="card-header">
+              <h3>Oncology &amp; Neurological Screening Watch</h3>
+              <span class="badge-watch">Clinician Follow-Up Check</span>
+            </div>
+            <p class="muted small">
+              Conditions in Oncology or Brain/Neurological categories with &ge;5% model probability are surfaced below so serious possibilities are never overlooked.
+            </p>
+            <div id="specialistWatchList" class="watch-list"></div>
+          </div>
+
+          <!-- Top-K Differential Cards -->
+          <div class="differential-section">
+            <div class="section-heading">
+              <h3>Top Differential Predictions</h3>
+              <span class="muted small">Click any "+ Symptom" chip on a card to refine the prediction</span>
+            </div>
+            <div id="predictionsList" class="predictions-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="disclaimer-footer">
+    <div class="container">
+      <strong>Medical Disclaimer:</strong> MedPredict ML is an educational and informational machine learning
+      prototype. It does <strong>not</strong> provide medical diagnoses, cannot confirm or rule out cancer or
+      neurological diseases, and is not a substitute for professional medical advice, clinical imaging, or emergency care.
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

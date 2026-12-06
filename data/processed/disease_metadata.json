@@ -1,0 +1,925 @@
+{
+  "AIDS": {
+    "disease": "AIDS",
+    "category": "Infectious & Tropical",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Infectious Disease Specialist",
+    "source": "public_base_cleaned",
+    "description": "Acquired immunodeficiency syndrome (AIDS) is a chronic, potentially life-threatening condition caused by the human immunodeficiency virus (HIV). By damaging your immune system, HIV interferes with your body's ability to fight infection and disease.",
+    "precautions": [
+      "Avoid open cuts",
+      "Wear ppe if possible",
+      "Consult doctor",
+      "Follow up"
+    ]
+  },
+  "Acne": {
+    "disease": "Acne",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "routine_self_care",
+    "specialist": "Dermatologist",
+    "source": "public_base_cleaned",
+    "description": "Acne vulgaris is the formation of comedones, papules, pustules, nodules, and/or cysts as a result of obstruction and inflammation of pilosebaceous units (hair follicles and their accompanying sebaceous gland). Acne develops on the face and upper trunk. It most often affects adolescents.",
+    "precautions": [
+      "Bath twice",
+      "Avoid fatty spicy food",
+      "Drink plenty of water",
+      "Avoid too many products"
+    ]
+  },
+  "Alcoholic Hepatitis": {
+    "disease": "Alcoholic Hepatitis",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Hepatologist / Gastroenterologist",
+    "source": "public_base_cleaned",
+    "description": "Alcoholic hepatitis is a diseased, inflammatory condition of the liver caused by heavy alcohol consumption over an extended period of time. It's also aggravated by binge drinking and ongoing alcohol use. If you develop this condition, you must stop drinking alcohol",
+    "precautions": [
+      "Stop alcohol consumption",
+      "Consult doctor",
+      "Medication",
+      "Follow up"
+    ]
+  },
+  "Allergy": {
+    "disease": "Allergy",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "routine_self_care",
+    "specialist": "Allergist / General Physician",
+    "source": "public_base_cleaned",
+    "description": "An allergy is an immune system response to a foreign substance that's not typically harmful to your body.They can include certain foods, pollen, or pet dander. Your immune system's job is to keep you healthy by fighting harmful pathogens.",
+    "precautions": [
+      "Apply calamine",
+      "Cover area with bandage",
+      "Use ice to compress itching"
+    ]
+  },
+  "Arthritis": {
+    "disease": "Arthritis",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Rheumatologist",
+    "source": "public_base_cleaned",
+    "description": "Arthritis is the swelling and tenderness of one or more of your joints. The main symptoms of arthritis are joint pain and stiffness, which typically worsen with age. The most common types of arthritis are osteoarthritis and rheumatoid arthritis.",
+    "precautions": [
+      "Exercise",
+      "Use hot and cold therapy",
+      "Try acupuncture",
+      "Massage"
+    ]
+  },
+  "Benign Paroxysmal Positional Vertigo": {
+    "disease": "Benign Paroxysmal Positional Vertigo",
+    "category": "Brain & Neurological",
+    "urgency_level": "schedule_doctor",
+    "specialist": "ENT Specialist / Neurologist",
+    "source": "public_base_cleaned",
+    "description": "Benign paroxysmal positional vertigo (BPPV) is one of the most common causes of vertigo \u2014 the sudden sensation that you're spinning or that the inside of your head is spinning. Benign paroxysmal positional vertigo causes brief episodes of mild to intense dizziness.",
+    "precautions": [
+      "Lie down",
+      "Avoid sudden change in body",
+      "Avoid abrupt head movment",
+      "Relax"
+    ]
+  },
+  "Brain Hemorrhage (Intracerebral)": {
+    "disease": "Brain Hemorrhage (Intracerebral)",
+    "category": "Brain & Neurological",
+    "urgency_level": "emergency",
+    "specialist": "Emergency Medicine / Neurologist",
+    "source": "public_base_cleaned",
+    "description": "Intracerebral hemorrhage (ICH) is when blood suddenly bursts into brain tissue, causing damage to your brain. Symptoms usually appear suddenly during ICH. They include headache, weakness, confusion, and paralysis, particularly on one side of your body.",
+    "precautions": [
+      "Massage",
+      "Eat healthy",
+      "Exercise",
+      "Consult doctor"
+    ]
+  },
+  "Bronchial Asthma": {
+    "disease": "Bronchial Asthma",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Pulmonologist",
+    "source": "public_base_cleaned",
+    "description": "Bronchial asthma is a medical condition which causes the airway path of the lungs to swell and narrow. Due to this swelling, the air path produces excess mucus making it hard to breathe, which results in coughing, short breath, and wheezing. The disease is chronic and interferes with daily working.",
+    "precautions": [
+      "Switch to loose cloothing",
+      "Take deep breaths",
+      "Get away from trigger",
+      "Seek help"
+    ]
+  },
+  "Cervical Spondylosis": {
+    "disease": "Cervical Spondylosis",
+    "category": "Brain & Neurological",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Neurologist / Orthopedic Specialist",
+    "source": "public_base_cleaned",
+    "description": "Cervical spondylosis is a general term for age-related wear and tear affecting the spinal disks in your neck. As the disks dehydrate and shrink, signs of osteoarthritis develop, including bony projections along the edges of bones (bone spurs).",
+    "precautions": [
+      "Use heating pad or cold pack",
+      "Exercise",
+      "Take otc pain reliver",
+      "Consult doctor"
+    ]
+  },
+  "Chicken Pox": {
+    "disease": "Chicken Pox",
+    "category": "Infectious & Tropical",
+    "urgency_level": "schedule_doctor",
+    "specialist": "General Physician",
+    "source": "public_base_cleaned",
+    "description": "Chickenpox is a highly contagious disease caused by the varicella-zoster virus (VZV). It can cause an itchy, blister-like rash. The rash first appears on the chest, back, and face, and then spreads over the entire body, causing between 250 and 500 itchy blisters.",
+    "precautions": [
+      "Use neem in bathing",
+      "Consume neem leaves",
+      "Take vaccine",
+      "Avoid public places"
+    ]
+  },
+  "Chronic Cholestasis": {
+    "disease": "Chronic Cholestasis",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Hepatologist / Gastroenterologist",
+    "source": "public_base_cleaned",
+    "description": "Chronic cholestatic diseases, whether occurring in infancy, childhood or adulthood, are characterized by defective bile acid transport from the liver to the intestine, which is caused by primary damage to the biliary epithelium in most cases",
+    "precautions": [
+      "Cold baths",
+      "Anti itch medicine",
+      "Consult doctor",
+      "Eat healthy"
+    ]
+  },
+  "Common Cold": {
+    "disease": "Common Cold",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "routine_self_care",
+    "specialist": "General Physician",
+    "source": "public_base_cleaned",
+    "description": "The common cold is a viral infection of your nose and throat (upper respiratory tract). It's usually harmless, although it might not feel that way. Many types of viruses can cause a common cold.",
+    "precautions": [
+      "Drink vitamin c rich drinks",
+      "Take vapour",
+      "Avoid cold food",
+      "Keep fever in check"
+    ]
+  },
+  "Dengue": {
+    "disease": "Dengue",
+    "category": "Infectious & Tropical",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Internal Medicine / Infectious Disease",
+    "source": "public_base_cleaned",
+    "description": "an acute infectious disease caused by a flavivirus (species Dengue virus of the genus Flavivirus), transmitted by aedes mosquitoes, and characterized by headache, severe joint pain, and a rash. \u2014 called also breakbone fever, dengue fever.",
+    "precautions": [
+      "Drink papaya leaf juice",
+      "Avoid fatty spicy food",
+      "Keep mosquitos away",
+      "Keep hydrated"
+    ]
+  },
+  "Drug Reaction": {
+    "disease": "Drug Reaction",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "urgent_specialist",
+    "specialist": "General Physician / Emergency Care",
+    "source": "public_base_cleaned",
+    "description": "An adverse drug reaction (ADR) is an injury caused by taking medication. ADRs may occur following a single dose or prolonged administration of a drug or result from the combination of two or more drugs.",
+    "precautions": [
+      "Stop irritation",
+      "Consult nearest hospital",
+      "Stop taking drug",
+      "Follow up"
+    ]
+  },
+  "Fungal Infection": {
+    "disease": "Fungal Infection",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "routine_self_care",
+    "specialist": "Dermatologist / General Physician",
+    "source": "public_base_cleaned",
+    "description": "In humans, fungal infections occur when an invading fungus takes over an area of the body and is too much for the immune system to handle. Fungi can live in the air, soil, water, and plants. There are also some fungi that live naturally in the human body. Like many microbes, there are helpful fungi and harmful fungi.",
+    "precautions": [
+      "Bath twice",
+      "Use detol or neem in bathing water",
+      "Keep infected area dry",
+      "Use clean cloths"
+    ]
+  },
+  "GERD": {
+    "disease": "GERD",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Gastroenterologist / General Physician",
+    "source": "public_base_cleaned",
+    "description": "Gastroesophageal reflux disease, or GERD, is a digestive disorder that affects the lower esophageal sphincter (LES), the ring of muscle between the esophagus and stomach. Many people, including pregnant women, suffer from heartburn or acid indigestion caused by GERD.",
+    "precautions": [
+      "Avoid fatty spicy food",
+      "Avoid lying down after eating",
+      "Maintain healthy weight",
+      "Exercise"
+    ]
+  },
+  "Gastroenteritis": {
+    "disease": "Gastroenteritis",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "schedule_doctor",
+    "specialist": "General Physician / Gastroenterologist",
+    "source": "public_base_cleaned",
+    "description": "Gastroenteritis is an inflammation of the digestive tract, particularly the stomach, and large and small intestines. Viral and bacterial gastroenteritis are intestinal infections associated with symptoms of diarrhea , abdominal cramps, nausea , and vomiting .",
+    "precautions": [
+      "Stop eating solid food for while",
+      "Try taking small sips of water",
+      "Rest",
+      "Ease back into eating"
+    ]
+  },
+  "Heart Attack": {
+    "disease": "Heart Attack",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "emergency",
+    "specialist": "Emergency Medicine / Cardiologist",
+    "source": "public_base_cleaned",
+    "description": "The death of heart muscle due to the loss of blood supply. The loss of blood supply is usually caused by a complete blockage of a coronary artery, one of the arteries that supplies blood to the heart muscle.",
+    "precautions": [
+      "Call ambulance",
+      "Chew or swallow asprin",
+      "Keep calm"
+    ]
+  },
+  "Hemorrhoids (Piles)": {
+    "disease": "Hemorrhoids (Piles)",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Gastroenterologist / Proctologist",
+    "source": "public_base_cleaned",
+    "description": "Hemorrhoids, also spelled haemorrhoids, are vascular structures in the anal canal. In their ... Other names, Haemorrhoids, piles, hemorrhoidal disease .",
+    "precautions": [
+      "Avoid fatty spicy food",
+      "Consume witch hazel",
+      "Warm bath with epsom salt",
+      "Consume alovera juice"
+    ]
+  },
+  "Hepatitis A": {
+    "disease": "Hepatitis A",
+    "category": "Infectious & Tropical",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Hepatologist / Gastroenterologist",
+    "source": "public_base_cleaned",
+    "description": "Hepatitis A is a highly contagious liver infection caused by the hepatitis A virus. The virus is one of several types of hepatitis viruses that cause inflammation and affect your liver's ability to function.",
+    "precautions": [
+      "Consult nearest hospital",
+      "Wash hands through",
+      "Avoid fatty spicy food",
+      "Medication"
+    ]
+  },
+  "Hepatitis B": {
+    "disease": "Hepatitis B",
+    "category": "Infectious & Tropical",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Hepatologist / Infectious Disease",
+    "source": "public_base_cleaned",
+    "description": "Hepatitis B is an infection of your liver. It can cause scarring of the organ, liver failure, and cancer. It can be fatal if it isn't treated. It's spread when people come in contact with the blood, open sores, or body fluids of someone who has the hepatitis B virus.",
+    "precautions": [
+      "Consult nearest hospital",
+      "Vaccination",
+      "Eat healthy",
+      "Medication"
+    ]
+  },
+  "Hepatitis C": {
+    "disease": "Hepatitis C",
+    "category": "Infectious & Tropical",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Hepatologist / Infectious Disease",
+    "source": "public_base_cleaned",
+    "description": "Inflammation of the liver due to the hepatitis C virus (HCV), which is usually spread via blood transfusion (rare), hemodialysis, and needle sticks. The damage hepatitis C does to the liver can lead to cirrhosis and its complications as well as cancer.",
+    "precautions": [
+      "Consult nearest hospital",
+      "Vaccination",
+      "Eat healthy",
+      "Medication"
+    ]
+  },
+  "Hepatitis D": {
+    "disease": "Hepatitis D",
+    "category": "Infectious & Tropical",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Hepatologist",
+    "source": "public_base_cleaned",
+    "description": "Hepatitis D, also known as the hepatitis delta virus, is an infection that causes the liver to become inflamed. This swelling can impair liver function and cause long-term liver problems, including liver scarring and cancer. The condition is caused by the hepatitis D virus (HDV).",
+    "precautions": [
+      "Consult doctor",
+      "Medication",
+      "Eat healthy",
+      "Follow up"
+    ]
+  },
+  "Hepatitis E": {
+    "disease": "Hepatitis E",
+    "category": "Infectious & Tropical",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Hepatologist / Gastroenterologist",
+    "source": "public_base_cleaned",
+    "description": "A rare form of liver inflammation caused by infection with the hepatitis E virus (HEV). It is transmitted via food or drink handled by an infected person or through infected water supplies in areas where fecal matter may get into the water. Hepatitis E does not cause chronic liver disease.",
+    "precautions": [
+      "Stop alcohol consumption",
+      "Rest",
+      "Consult doctor",
+      "Medication"
+    ]
+  },
+  "Hypertension": {
+    "disease": "Hypertension",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Cardiologist / Internal Medicine",
+    "source": "public_base_cleaned",
+    "description": "Hypertension (HTN or HT), also known as high blood pressure (HBP), is a long-term medical condition in which the blood pressure in the arteries is persistently elevated. High blood pressure typically does not cause symptoms.",
+    "precautions": [
+      "Meditation",
+      "Salt baths",
+      "Reduce stress",
+      "Get proper sleep"
+    ]
+  },
+  "Hyperthyroidism": {
+    "disease": "Hyperthyroidism",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Endocrinologist",
+    "source": "public_base_cleaned",
+    "description": "Hyperthyroidism (overactive thyroid) occurs when your thyroid gland produces too much of the hormone thyroxine. Hyperthyroidism can accelerate your body's metabolism, causing unintentional weight loss and a rapid or irregular heartbeat.",
+    "precautions": [
+      "Eat healthy",
+      "Massage",
+      "Use lemon balm",
+      "Take radioactive iodine treatment"
+    ]
+  },
+  "Hypoglycemia": {
+    "disease": "Hypoglycemia",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Endocrinologist / Emergency Care",
+    "source": "public_base_cleaned",
+    "description": "Hypoglycemia is a condition in which your blood sugar (glucose) level is lower than normal. Glucose is your body's main energy source. Hypoglycemia is often related to diabetes treatment. But other drugs and a variety of conditions \u2014 many rare \u2014 can cause low blood sugar in people who don't have diabetes.",
+    "precautions": [
+      "Lie down on side",
+      "Check in pulse",
+      "Drink sugary drinks",
+      "Consult doctor"
+    ]
+  },
+  "Hypothyroidism": {
+    "disease": "Hypothyroidism",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Endocrinologist",
+    "source": "public_base_cleaned",
+    "description": "Hypothyroidism, also called underactive thyroid or low thyroid, is a disorder of the endocrine system in which the thyroid gland does not produce enough thyroid hormone.",
+    "precautions": [
+      "Reduce stress",
+      "Exercise",
+      "Eat healthy",
+      "Get proper sleep"
+    ]
+  },
+  "Impetigo": {
+    "disease": "Impetigo",
+    "category": "Infectious & Tropical",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Dermatologist / General Physician",
+    "source": "public_base_cleaned",
+    "description": "Impetigo (im-puh-TIE-go) is a common and highly contagious skin infection that mainly affects infants and children. Impetigo usually appears as red sores on the face, especially around a child's nose and mouth, and on hands and feet. The sores burst and develop honey-colored crusts.",
+    "precautions": [
+      "Soak affected area in warm water",
+      "Use antibiotics",
+      "Remove scabs with wet compressed cloth",
+      "Consult doctor"
+    ]
+  },
+  "Jaundice": {
+    "disease": "Jaundice",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Gastroenterologist / Hepatologist",
+    "source": "public_base_cleaned",
+    "description": "Yellow staining of the skin and sclerae (the whites of the eyes) by abnormally high blood levels of the bile pigment bilirubin. The yellowing extends to other tissues and body fluids. Jaundice was once called the \"morbus regius\" (the regal disease) in the belief that only the touch of a king could cure it",
+    "precautions": [
+      "Drink plenty of water",
+      "Consume milk thistle",
+      "Eat fruits and high fiberous food",
+      "Medication"
+    ]
+  },
+  "Malaria": {
+    "disease": "Malaria",
+    "category": "Infectious & Tropical",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Infectious Disease Specialist / Internal Medicine",
+    "source": "public_base_cleaned",
+    "description": "An infectious disease caused by protozoan parasites from the Plasmodium family that can be transmitted by the bite of the Anopheles mosquito or by a contaminated needle or transfusion. Falciparum malaria is the most deadly type.",
+    "precautions": [
+      "Consult nearest hospital",
+      "Avoid oily food",
+      "Avoid non veg food",
+      "Keep mosquitos out"
+    ]
+  },
+  "Migraine": {
+    "disease": "Migraine",
+    "category": "Brain & Neurological",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Neurologist",
+    "source": "public_base_cleaned",
+    "description": "A migraine can cause severe throbbing pain or a pulsing sensation, usually on one side of the head. It's often accompanied by nausea, vomiting, and extreme sensitivity to light and sound. Migraine attacks can last for hours to days, and the pain can be so severe that it interferes with your daily activities.",
+    "precautions": [
+      "Meditation",
+      "Reduce stress",
+      "Use poloroid glasses in sun",
+      "Consult doctor"
+    ]
+  },
+  "Osteoarthritis": {
+    "disease": "Osteoarthritis",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Orthopedic Specialist / Rheumatologist",
+    "source": "public_base_cleaned",
+    "description": "Osteoarthritis is the most common form of arthritis, affecting millions of people worldwide. It occurs when the protective cartilage that cushions the ends of your bones wears down over time.",
+    "precautions": [
+      "Acetaminophen",
+      "Consult nearest hospital",
+      "Follow up",
+      "Salt baths"
+    ]
+  },
+  "Peptic Ulcer Disease": {
+    "disease": "Peptic Ulcer Disease",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Gastroenterologist",
+    "source": "public_base_cleaned",
+    "description": "Peptic ulcer disease (PUD) is a break in the inner lining of the stomach, the first part of the small intestine, or sometimes the lower esophagus. An ulcer in the stomach is called a gastric ulcer, while one in the first part of the intestines is a duodenal ulcer.",
+    "precautions": [
+      "Avoid fatty spicy food",
+      "Consume probiotic food",
+      "Eliminate milk",
+      "Limit alcohol"
+    ]
+  },
+  "Pneumonia": {
+    "disease": "Pneumonia",
+    "category": "Infectious & Tropical",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Pulmonologist / Internal Medicine",
+    "source": "public_base_cleaned",
+    "description": "Pneumonia is an infection in one or both lungs. Bacteria, viruses, and fungi cause it. The infection causes inflammation in the air sacs in your lungs, which are called alveoli. The alveoli fill with fluid or pus, making it difficult to breathe.",
+    "precautions": [
+      "Consult doctor",
+      "Medication",
+      "Rest",
+      "Follow up"
+    ]
+  },
+  "Psoriasis": {
+    "disease": "Psoriasis",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Dermatologist",
+    "source": "public_base_cleaned",
+    "description": "Psoriasis is a common skin disorder that forms thick, red, bumpy patches covered with silvery scales. They can pop up anywhere, but most appear on the scalp, elbows, knees, and lower back. Psoriasis can't be passed from person to person. It does sometimes happen in members of the same family.",
+    "precautions": [
+      "Wash hands with warm soapy water",
+      "Stop bleeding using pressure",
+      "Consult doctor",
+      "Salt baths"
+    ]
+  },
+  "Tuberculosis": {
+    "disease": "Tuberculosis",
+    "category": "Infectious & Tropical",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Pulmonologist / Infectious Disease",
+    "source": "public_base_cleaned",
+    "description": "Tuberculosis (TB) is an infectious disease usually caused by Mycobacterium tuberculosis (MTB) bacteria. Tuberculosis generally affects the lungs, but can also affect other parts of the body. Most infections show no symptoms, in which case it is known as latent tuberculosis.",
+    "precautions": [
+      "Cover mouth",
+      "Consult doctor",
+      "Medication",
+      "Rest"
+    ]
+  },
+  "Type 2 Diabetes": {
+    "disease": "Type 2 Diabetes",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Endocrinologist / Internal Medicine",
+    "source": "public_base_cleaned",
+    "description": "Diabetes is a disease that occurs when your blood glucose, also called blood sugar, is too high. Blood glucose is your main source of energy and comes from the food you eat. Insulin, a hormone made by the pancreas, helps glucose from food get into your cells to be used for energy.",
+    "precautions": [
+      "Have balanced diet",
+      "Exercise",
+      "Consult doctor",
+      "Follow up"
+    ]
+  },
+  "Typhoid": {
+    "disease": "Typhoid",
+    "category": "Infectious & Tropical",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Internal Medicine / Infectious Disease",
+    "source": "public_base_cleaned",
+    "description": "An acute illness characterized by fever caused by infection with the bacterium Salmonella typhi. Typhoid fever has an insidious onset, with fever, headache, constipation, malaise, chills, and muscle pain. Diarrhea is uncommon, and vomiting is not usually severe.",
+    "precautions": [
+      "Eat high calorie vegitables",
+      "Antiboitic therapy",
+      "Consult doctor",
+      "Medication"
+    ]
+  },
+  "Urinary Tract Infection": {
+    "disease": "Urinary Tract Infection",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "schedule_doctor",
+    "specialist": "General Physician / Urologist",
+    "source": "public_base_cleaned",
+    "description": "Urinary tract infection: An infection of the kidney, ureter, bladder, or urethra. Abbreviated UTI. Not everyone with a UTI has symptoms, but common symptoms include a frequent urge to urinate and pain or burning when urinating.",
+    "precautions": [
+      "Drink plenty of water",
+      "Increase vitamin c intake",
+      "Drink cranberry juice",
+      "Take probiotics"
+    ]
+  },
+  "Varicose Veins": {
+    "disease": "Varicose Veins",
+    "category": "Chronic, Metabolic & Organ",
+    "urgency_level": "routine_self_care",
+    "specialist": "Vascular Specialist / General Physician",
+    "source": "public_base_cleaned",
+    "description": "A vein that has enlarged and twisted, often appearing as a bulging, blue blood vessel that is clearly visible through the skin. Varicose veins are most common in older adults, particularly women, and occur especially on the legs.",
+    "precautions": [
+      "Lie down flat and raise the leg high",
+      "Use oinments",
+      "Use vein compression",
+      "Dont stand still for long"
+    ]
+  },
+  "Brain Tumor (Intracranial Neoplasm)": {
+    "disease": "Brain Tumor (Intracranial Neoplasm)",
+    "category": "Oncology (Cancer)",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Neuro-Oncologist / Neurologist",
+    "source": "clinical_augmented",
+    "description": "An abnormal growth of cells inside the brain or skull that increases intracranial pressure or disrupts nearby neural pathways. Symptoms often progress over weeks to months and require neuroimaging (MRI/CT) for accurate evaluation.",
+    "precautions": [
+      "Seek prompt neurological evaluation and brain imaging (MRI/CT)",
+      "Go to emergency care immediately if new seizures or sudden weakness occur",
+      "Track headache timing, vision changes, and balance episodes in a symptom log",
+      "Avoid driving until seizures or visual disturbances are medically evaluated"
+    ],
+    "secondary_tag": "Brain & Neurological"
+  },
+  "Lung Cancer": {
+    "disease": "Lung Cancer",
+    "category": "Oncology (Cancer)",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Oncologist / Pulmonologist",
+    "source": "clinical_augmented",
+    "description": "A malignant tumor originating in the airways or lung parenchyma. Persistent cough, coughing up blood, unexplained weight loss, and chest discomfort warrant prompt chest imaging and specialist workup.",
+    "precautions": [
+      "Schedule an urgent evaluation with a pulmonologist or physician for chest imaging (CT/X-ray)",
+      "Report any coughing up of blood immediately for prompt diagnostic bronchoscopy or workup",
+      "Avoid smoking and secondhand smoke exposure completely",
+      "Monitor breathing difficulty and seek urgent care if shortness of breath worsens rapidly"
+    ]
+  },
+  "Colorectal Cancer": {
+    "disease": "Colorectal Cancer",
+    "category": "Oncology (Cancer)",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Gastroenterologist / Oncologist",
+    "source": "clinical_augmented",
+    "description": "Cancer arising in the colon or rectum, often presenting with persistent changes in bowel habits, rectal bleeding or blood in stool, abdominal cramping, unexplained weight loss, and anemia-related fatigue.",
+    "precautions": [
+      "Arrange prompt gastroenterology consultation for diagnostic colonoscopy",
+      "Do not attribute persistent rectal bleeding solely to hemorrhoids without medical confirmation",
+      "Request a complete blood count (CBC) to check for iron-deficiency anemia",
+      "Maintain hydration and note stool color, caliber, and frequency changes"
+    ]
+  },
+  "Breast Cancer": {
+    "disease": "Breast Cancer",
+    "category": "Oncology (Cancer)",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Breast Specialist / Oncologist",
+    "source": "clinical_augmented",
+    "description": "A malignancy developing in breast tissue, most commonly first noticed as a painless breast lump, nipple discharge or retraction, skin dimpling, or swollen underarm lymph nodes.",
+    "precautions": [
+      "Schedule prompt diagnostic mammography and breast ultrasound with a clinician",
+      "Have any new or persistent breast lump or nipple discharge evaluated via biopsy if indicated",
+      "Note any changes in breast skin texture, symmetry, or underarm swelling",
+      "Share family history of breast or ovarian cancer with your specialist"
+    ]
+  },
+  "Leukemia": {
+    "disease": "Leukemia",
+    "category": "Oncology (Cancer)",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Hematologist / Oncologist",
+    "source": "clinical_augmented",
+    "description": "Cancer of blood-forming tissues in the bone marrow that impairs healthy red blood cells, white blood cells, and platelets, causing easy bruising, frequent bleeding, bone pain, night sweats, and severe fatigue.",
+    "precautions": [
+      "Obtain an urgent complete blood count (CBC) with peripheral blood smear",
+      "Consult a hematologist promptly for abnormal blood counts or unexplained bleeding",
+      "Avoid aspirin or NSAIDs without medical advice if bruising or bleeding easily",
+      "Seek immediate care for high fever or signs of serious infection"
+    ]
+  },
+  "Lymphoma": {
+    "disease": "Lymphoma",
+    "category": "Oncology (Cancer)",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Hematologist / Oncologist",
+    "source": "clinical_augmented",
+    "description": "A cancer of the lymphatic system (Hodgkin or Non-Hodgkin lymphoma) classically characterized by painless enlarged lymph nodes in the neck, armpit, or groin alongside 'B symptoms' such as drenching night sweats, fevers, and weight loss.",
+    "precautions": [
+      "Seek prompt evaluation for painless lymph nodes persisting more than 2\u20134 weeks",
+      "Discuss blood tests, imaging (CT/PET), and excisional lymph node biopsy with a specialist",
+      "Keep track of fever patterns, night sweats, and unintentional weight loss",
+      "Avoid self-medicating persistent swelling with over-the-counter remedies"
+    ]
+  },
+  "Pancreatic Cancer": {
+    "disease": "Pancreatic Cancer",
+    "category": "Oncology (Cancer)",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Gastroenterologist / Oncologist",
+    "source": "clinical_augmented",
+    "description": "Malignancy of the pancreas that frequently presents with painless jaundice (yellowing skin and eyes), dark urine, upper abdominal pain radiating to the back, loss of appetite, and substantial unexplained weight loss.",
+    "precautions": [
+      "Seek prompt medical workup with liver function tests and abdominal CT/MRI imaging",
+      "Report new-onset painless jaundice or pale stools urgently",
+      "Maintain small, easily digestible meals and monitor weight closely",
+      "Avoid alcohol and smoking completely while undergoing evaluation"
+    ]
+  },
+  "Stomach (Gastric) Cancer": {
+    "disease": "Stomach (Gastric) Cancer",
+    "category": "Oncology (Cancer)",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Gastroenterologist / Oncologist",
+    "source": "clinical_augmented",
+    "description": "Cancer developing in the stomach lining, presenting with early fullness after small meals, difficulty swallowing, persistent upper abdominal pain, indigestion, unintentional weight loss, and occasional GI bleeding.",
+    "precautions": [
+      "Schedule an upper GI endoscopy (EGD) with a gastroenterologist promptly",
+      "Do not mask progressive swallowing trouble or weight loss with long-term antacids alone",
+      "Seek urgent medical care for black tarry stools or vomiting blood",
+      "Eat smaller, frequent nutrient-dense meals until evaluated"
+    ]
+  },
+  "Melanoma (Skin Cancer)": {
+    "disease": "Melanoma (Skin Cancer)",
+    "category": "Oncology (Cancer)",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Dermatologist / Surgical Oncologist",
+    "source": "clinical_augmented",
+    "description": "A serious form of skin cancer arising from pigment-producing melanocytes, typically marked by an evolving, asymmetric, multi-colored, or irregular skin mole or pigmented lesion.",
+    "precautions": [
+      "Book an urgent dermatology exam with dermoscopy for any changing or asymmetric mole",
+      "Avoid scratching, picking, or attempting home removal of suspicious lesions",
+      "Use broad-spectrum SPF 30+ sunscreen and protective clothing daily",
+      "Monitor nearby lymph nodes for any new firm or painless swelling"
+    ]
+  },
+  "Bladder Cancer": {
+    "disease": "Bladder Cancer",
+    "category": "Oncology (Cancer)",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Urologist / Oncologist",
+    "source": "clinical_augmented",
+    "description": "Malignancy of the urinary bladder lining whose hallmark symptom is painless visible or microscopic blood in the urine, often accompanied by urinary urgency, frequency, or pelvic/lower back discomfort.",
+    "precautions": [
+      "Seek prompt urological evaluation including urinalysis, ultrasound/CT, and cystoscopy",
+      "Never ignore visible blood in urine even if it stops spontaneously",
+      "Stop smoking and minimize occupational chemical exposures",
+      "Stay well hydrated and track urinary symptoms carefully"
+    ]
+  },
+  "Ischemic Stroke / TIA": {
+    "disease": "Ischemic Stroke / TIA",
+    "category": "Brain & Neurological",
+    "urgency_level": "emergency",
+    "specialist": "Emergency Medicine / Stroke Neurologist",
+    "source": "clinical_augmented",
+    "description": "A medical emergency caused by interrupted blood flow to part of the brain (or temporary blockage in a TIA). Classic FAST warning signs include sudden facial droop, one-sided arm/leg weakness, and slurred or impaired speech.",
+    "precautions": [
+      "CALL EMERGENCY SERVICES IMMEDIATELY \u2014 time-critical clot-busting therapy depends on rapid arrival",
+      "Note the exact time symptoms were last seen normal for the emergency stroke team",
+      "Do NOT drive yourself or take aspirin before emergency brain CT imaging rules out bleeding",
+      "Keep the person calm, seated or lying safely on their side, with nothing by mouth"
+    ]
+  },
+  "Meningitis": {
+    "disease": "Meningitis",
+    "category": "Brain & Neurological",
+    "urgency_level": "emergency",
+    "specialist": "Emergency Medicine / Neurologist",
+    "source": "clinical_augmented",
+    "description": "Acute inflammation of the protective membranes (meninges) covering the brain and spinal cord, typically due to bacterial or viral infection. Characterized by high fever, severe headache, stiff neck, and light sensitivity.",
+    "precautions": [
+      "Seek immediate emergency hospital care \u2014 bacterial meningitis can worsen rapidly",
+      "Do not delay emergency evaluation waiting for symptoms to improve on their own",
+      "Alert clinicians to any rapidly spreading purple/red non-blanching skin rash",
+      "Rest in a quiet, dimly lit room while awaiting emergency transport"
+    ]
+  },
+  "Encephalitis": {
+    "disease": "Encephalitis",
+    "category": "Brain & Neurological",
+    "urgency_level": "emergency",
+    "specialist": "Emergency Medicine / Neurologist",
+    "source": "clinical_augmented",
+    "description": "Inflammation of active brain tissue itself, commonly triggered by viral infection or autoimmune reaction, leading to fever, marked confusion, behavioral changes, seizures, and altered consciousness.",
+    "precautions": [
+      "Go to the nearest emergency department immediately for urgent neurologic evaluation",
+      "Report recent viral illnesses, tick/mosquito bites, or travel history to doctors",
+      "Ensure airway safety if confusion, drowsiness, or seizures develop",
+      "Early antiviral or immunotherapy significantly improves neurological outcomes"
+    ]
+  },
+  "Epilepsy (Seizure Disorder)": {
+    "disease": "Epilepsy (Seizure Disorder)",
+    "category": "Brain & Neurological",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Neurologist (Epileptologist)",
+    "source": "clinical_augmented",
+    "description": "A chronic neurological disorder marked by recurrent unprovoked seizures caused by bursts of abnormal electrical activity in the brain, sometimes preceded by sensory auras and followed by post-seizure confusion.",
+    "precautions": [
+      "Consult a neurologist for EEG testing and brain MRI evaluation",
+      "Call emergency services if a seizure lasts more than 5 minutes or repeats without recovery",
+      "Avoid driving, swimming alone, or working at heights until cleared by a neurologist",
+      "Keep a detailed seizure diary including triggers, duration, and recovery time"
+    ]
+  },
+  "Parkinson's Disease": {
+    "disease": "Parkinson's Disease",
+    "category": "Brain & Neurological",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Neurologist (Movement Disorder Specialist)",
+    "source": "clinical_augmented",
+    "description": "A progressive neurodegenerative movement disorder caused by loss of dopamine-producing brain cells, resulting in resting tremor, muscle rigidity, slowness of movement (bradykinesia), and postural instability.",
+    "precautions": [
+      "Schedule a comprehensive evaluation with a neurologist specializing in movement disorders",
+      "Engage in supervised physical therapy and balance exercises to reduce fall risk",
+      "Review medication options that replenish or mimic brain dopamine",
+      "Address sleep disturbances, constipation, and home fall hazards early"
+    ]
+  },
+  "Alzheimer's Disease / Dementia": {
+    "disease": "Alzheimer's Disease / Dementia",
+    "category": "Brain & Neurological",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Neurologist / Geriatrician",
+    "source": "clinical_augmented",
+    "description": "A progressive cognitive neurological condition affecting memory, orientation, language, and reasoning. Early medical assessment helps rule out reversible causes (vitamin deficiencies, thyroid disorders) and initiate supportive care.",
+    "precautions": [
+      "Schedule cognitive assessment and blood/neuroimaging workup with a neurologist",
+      "Screen for reversible causes of memory decline such as B12 deficiency or hypothyroidism",
+      "Establish structured daily routines, written reminders, and medication organizers",
+      "Involve family or caregivers early for safety and long-term care planning"
+    ]
+  },
+  "Multiple Sclerosis (MS)": {
+    "disease": "Multiple Sclerosis (MS)",
+    "category": "Brain & Neurological",
+    "urgency_level": "urgent_specialist",
+    "specialist": "Neurologist",
+    "source": "clinical_augmented",
+    "description": "An immune-mediated demyelinating disorder of the central nervous system (brain and spinal cord) that causes fluctuating numbness/tingling, visual disturbances (double or blurred vision), limb weakness, and gait imbalance.",
+    "precautions": [
+      "Consult a neurologist for brain/spine MRI evaluation and diagnostic workup",
+      "Track symptom episodes, duration, and triggers such as heat sensitivity",
+      "Avoid overheating and pace physical activity to manage neurological fatigue",
+      "Discuss disease-modifying therapies early to reduce relapse frequency"
+    ]
+  },
+  "Concussion (Mild Traumatic Brain Injury)": {
+    "disease": "Concussion (Mild Traumatic Brain Injury)",
+    "category": "Brain & Neurological",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Neurologist / Sports Medicine / Emergency Care",
+    "source": "clinical_augmented",
+    "description": "A temporary disruption in brain function following head impact or rapid acceleration-deceleration, causing headache, dizziness, mental fog, light/noise sensitivity, and ear ringing.",
+    "precautions": [
+      "Seek medical assessment after any head injury \u2014 go to ER immediately for worsening headache or vomiting",
+      "Rest both physically and cognitively for the first 24\u201348 hours, limiting screens",
+      "Avoid returning to contact sports or strenuous exertion until medically cleared",
+      "Avoid alcohol and sedating medications during early recovery"
+    ]
+  },
+  "Bell's Palsy": {
+    "disease": "Bell's Palsy",
+    "category": "Brain & Neurological",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Neurologist / General Physician",
+    "source": "clinical_augmented",
+    "description": "Sudden, typically temporary weakness or paralysis of muscles on one side of the face due to inflammation of the seventh cranial (facial) nerve. Must be promptly distinguished from stroke by a clinician.",
+    "precautions": [
+      "See a physician promptly (within 72 hours) to rule out stroke and discuss corticosteroid therapy",
+      "Protect the affected eye with lubricating drops and an eye patch at night if it cannot close fully",
+      "Seek emergency care immediately if arm/leg weakness or slurred speech also develops",
+      "Perform gentle facial exercises once advised by your clinician"
+    ]
+  },
+  "Cluster Headache": {
+    "disease": "Cluster Headache",
+    "category": "Brain & Neurological",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Neurologist (Headache Specialist)",
+    "source": "clinical_augmented",
+    "description": "A severe primary headache disorder characterized by excruciating, sharp pain centered around or behind one eye, accompanied by one-sided tearing, eye redness, nasal congestion, and agitation.",
+    "precautions": [
+      "Consult a neurologist for targeted acute treatments (high-flow oxygen, triptans) and preventive therapy",
+      "Avoid known triggers such as alcohol and strong odors during active cluster cycles",
+      "Seek urgent medical evaluation if this is your first severe sudden headache to rule out secondary causes",
+      "Maintain a consistent sleep schedule to minimize nocturnal attacks"
+    ]
+  },
+  "Influenza (Seasonal Flu)": {
+    "disease": "Influenza (Seasonal Flu)",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "routine_self_care",
+    "specialist": "General Physician",
+    "source": "clinical_augmented",
+    "description": "An acute viral respiratory illness characterized by sudden-onset high fever, intense body and muscle aches, chills, dry cough, sore throat, and pronounced fatigue.",
+    "precautions": [
+      "Rest, hydrate generously, and isolate to avoid spreading the virus to others",
+      "Ask a clinician about prescription antiviral medication if within 48 hours of symptom onset",
+      "Use fever reducers as appropriate and monitor breathing",
+      "Seek urgent care if shortness of breath, chest pain, or persistent high fever develops"
+    ]
+  },
+  "Acute Sinusitis": {
+    "disease": "Acute Sinusitis",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "routine_self_care",
+    "specialist": "General Physician / ENT Specialist",
+    "source": "clinical_augmented",
+    "description": "Inflammation of the paranasal sinus cavities, frequently following a viral cold, causing facial pressure around the cheeks and forehead, nasal congestion, reduced sense of smell, and nasal discharge.",
+    "precautions": [
+      "Use saline nasal rinses and steam inhalation to relieve sinus congestion",
+      "Stay hydrated and apply warm compresses over the forehead and cheeks",
+      "See a doctor if symptoms persist beyond 10 days or worsen sharply after initial improvement",
+      "Seek prompt care for severe facial swelling, high fever, or vision changes"
+    ]
+  },
+  "Acute Bronchitis": {
+    "disease": "Acute Bronchitis",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "routine_self_care",
+    "specialist": "General Physician / Pulmonologist",
+    "source": "clinical_augmented",
+    "description": "Short-term inflammation of the bronchial airways, typically viral, producing a persistent cough with mucus/phlegm, chest tightness or soreness, mild fever, and throat irritation.",
+    "precautions": [
+      "Drink warm fluids, use a humidifier, and rest to soothe irritated airways",
+      "Avoid smoking, dust, and cold dry air while recovering",
+      "Consult a doctor if cough lasts over 3 weeks or high fever develops",
+      "Seek prompt care for shortness of breath, wheezing, or coughing up blood"
+    ]
+  },
+  "Iron Deficiency Anemia": {
+    "disease": "Iron Deficiency Anemia",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "schedule_doctor",
+    "specialist": "General Physician / Hematologist",
+    "source": "clinical_augmented",
+    "description": "A common condition in which low iron stores reduce hemoglobin production, limiting oxygen delivery and causing pale skin, chronic fatigue, dizziness, shortness of breath on exertion, brittle nails, and cold extremities.",
+    "precautions": [
+      "Request a complete blood count (CBC) and serum ferritin test to confirm iron deficiency",
+      "Identify and address the underlying cause of iron loss before relying solely on supplements",
+      "Include iron-rich foods paired with vitamin C to enhance absorption",
+      "Follow medical dosing guidance for iron supplements to avoid gastrointestinal side effects"
+    ]
+  },
+  "Anxiety / Panic Disorder": {
+    "disease": "Anxiety / Panic Disorder",
+    "category": "Day-to-Day & Common",
+    "urgency_level": "schedule_doctor",
+    "specialist": "Primary Care / Psychiatrist / Psychologist",
+    "source": "clinical_augmented",
+    "description": "A common behavioral health condition that can produce intense physical symptoms including racing heart, chest tightness, shortness of breath, sweating, tingling hands, and dizziness. Cardiac causes should always be excluded first.",
+    "precautions": [
+      "Practice slow diaphragmatic breathing and grounding techniques during acute episodes",
+      "Seek urgent medical evaluation for first-time chest pain or shortness of breath to rule out heart conditions",
+      "Consult a physician or mental health specialist about CBT therapy and evidence-based treatments",
+      "Limit caffeine, nicotine, and sleep deprivation which intensify physical anxiety symptoms"
+    ]
+  }
+}

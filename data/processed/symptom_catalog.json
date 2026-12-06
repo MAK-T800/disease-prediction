@@ -1,0 +1,1010 @@
+[
+  {
+    "slug": "altered_sensorium",
+    "label": "Altered Mental State / Consciousness",
+    "system": "Neurological & Head",
+    "severity": 6
+  },
+  {
+    "slug": "anxiety",
+    "label": "Anxiety",
+    "system": "Neurological & Head",
+    "severity": 3
+  },
+  {
+    "slug": "coma",
+    "label": "Coma",
+    "system": "Neurological & Head",
+    "severity": 6
+  },
+  {
+    "slug": "confusion_disorientation",
+    "label": "Confusion or Disorientation",
+    "system": "Neurological & Head",
+    "severity": 6
+  },
+  {
+    "slug": "depression",
+    "label": "Depression",
+    "system": "Neurological & Head",
+    "severity": 3
+  },
+  {
+    "slug": "difficulty_speaking_aphasia",
+    "label": "Difficulty Speaking / Finding Words",
+    "system": "Neurological & Head",
+    "severity": 7
+  },
+  {
+    "slug": "dizziness",
+    "label": "Dizziness",
+    "system": "Neurological & Head",
+    "severity": 4
+  },
+  {
+    "slug": "facial_droop",
+    "label": "Facial Droop / Asymmetry",
+    "system": "Neurological & Head",
+    "severity": 7
+  },
+  {
+    "slug": "fainting_syncope",
+    "label": "Fainting / Loss of Consciousness",
+    "system": "Neurological & Head",
+    "severity": 6
+  },
+  {
+    "slug": "gait_imbalance",
+    "label": "Gait Imbalance / Unsteadiness",
+    "system": "Neurological & Head",
+    "severity": 5
+  },
+  {
+    "slug": "headache",
+    "label": "Headache",
+    "system": "Neurological & Head",
+    "severity": 3
+  },
+  {
+    "slug": "irritability",
+    "label": "Irritability",
+    "system": "Neurological & Head",
+    "severity": 3
+  },
+  {
+    "slug": "lack_of_concentration",
+    "label": "Lack Of Concentration",
+    "system": "Neurological & Head",
+    "severity": 3
+  },
+  {
+    "slug": "lethargy",
+    "label": "Lethargy",
+    "system": "Neurological & Head",
+    "severity": 3
+  },
+  {
+    "slug": "loss_of_balance",
+    "label": "Loss Of Balance",
+    "system": "Neurological & Head",
+    "severity": 3
+  },
+  {
+    "slug": "mood_swings",
+    "label": "Mood Swings",
+    "system": "Neurological & Head",
+    "severity": 3
+  },
+  {
+    "slug": "morning_headache",
+    "label": "Morning Worsening Headache",
+    "system": "Neurological & Head",
+    "severity": 6
+  },
+  {
+    "slug": "muscle_rigidity",
+    "label": "Muscle Rigidity / Stiffness",
+    "system": "Neurological & Head",
+    "severity": 5
+  },
+  {
+    "slug": "neck_pain",
+    "label": "Neck Pain",
+    "system": "Neurological & Head",
+    "severity": 4
+  },
+  {
+    "slug": "numbness_or_tingling",
+    "label": "Numbness or Tingling in Limbs",
+    "system": "Neurological & Head",
+    "severity": 5
+  },
+  {
+    "slug": "unilateral_weakness",
+    "label": "One-Sided Body Weakness",
+    "system": "Neurological & Head",
+    "severity": 7
+  },
+  {
+    "slug": "memory_loss",
+    "label": "Progressive Memory Loss",
+    "system": "Neurological & Head",
+    "severity": 6
+  },
+  {
+    "slug": "resting_tremor",
+    "label": "Resting Hand/Limb Tremor",
+    "system": "Neurological & Head",
+    "severity": 5
+  },
+  {
+    "slug": "restlessness",
+    "label": "Restlessness",
+    "system": "Neurological & Head",
+    "severity": 3
+  },
+  {
+    "slug": "seizures",
+    "label": "Seizures / Convulsions",
+    "system": "Neurological & Head",
+    "severity": 7
+  },
+  {
+    "slug": "photophobia",
+    "label": "Sensitivity to Light (Photophobia)",
+    "system": "Neurological & Head",
+    "severity": 5
+  },
+  {
+    "slug": "noise_sensitivity",
+    "label": "Sensitivity to Noise",
+    "system": "Neurological & Head",
+    "severity": 4
+  },
+  {
+    "slug": "slowness_of_movement",
+    "label": "Slowness of Movement (Bradykinesia)",
+    "system": "Neurological & Head",
+    "severity": 5
+  },
+  {
+    "slug": "slurred_speech",
+    "label": "Slurred Speech",
+    "system": "Neurological & Head",
+    "severity": 6
+  },
+  {
+    "slug": "spinning_movements",
+    "label": "Spinning Movements",
+    "system": "Neurological & Head",
+    "severity": 3
+  },
+  {
+    "slug": "stiff_neck",
+    "label": "Stiff Neck",
+    "system": "Neurological & Head",
+    "severity": 6
+  },
+  {
+    "slug": "breathlessness",
+    "label": "Breathlessness",
+    "system": "Respiratory & Chest",
+    "severity": 6
+  },
+  {
+    "slug": "chest_pain",
+    "label": "Chest Pain",
+    "system": "Respiratory & Chest",
+    "severity": 6
+  },
+  {
+    "slug": "chest_tightness",
+    "label": "Chest Tightness",
+    "system": "Respiratory & Chest",
+    "severity": 5
+  },
+  {
+    "slug": "continuous_sneezing",
+    "label": "Continuous Sneezing",
+    "system": "Respiratory & Chest",
+    "severity": 3
+  },
+  {
+    "slug": "cough",
+    "label": "Cough",
+    "system": "Respiratory & Chest",
+    "severity": 3
+  },
+  {
+    "slug": "coughing_up_blood",
+    "label": "Coughing Up Blood (Hemoptysis)",
+    "system": "Respiratory & Chest",
+    "severity": 7
+  },
+  {
+    "slug": "dry_cough",
+    "label": "Dry Persistent Cough",
+    "system": "Respiratory & Chest",
+    "severity": 3
+  },
+  {
+    "slug": "fast_heart_rate",
+    "label": "Fast Heart Rate",
+    "system": "Respiratory & Chest",
+    "severity": 3
+  },
+  {
+    "slug": "heart_palpitations",
+    "label": "Heart Palpitations / Racing Heart",
+    "system": "Respiratory & Chest",
+    "severity": 5
+  },
+  {
+    "slug": "mucoid_sputum",
+    "label": "Mucoid Sputum",
+    "system": "Respiratory & Chest",
+    "severity": 3
+  },
+  {
+    "slug": "patches_in_throat",
+    "label": "Patches In Throat",
+    "system": "Respiratory & Chest",
+    "severity": 3
+  },
+  {
+    "slug": "phlegm",
+    "label": "Phlegm / Mucus",
+    "system": "Respiratory & Chest",
+    "severity": 3
+  },
+  {
+    "slug": "rusty_sputum",
+    "label": "Rusty Sputum",
+    "system": "Respiratory & Chest",
+    "severity": 3
+  },
+  {
+    "slug": "throat_irritation",
+    "label": "Throat Irritation",
+    "system": "Respiratory & Chest",
+    "severity": 3
+  },
+  {
+    "slug": "abdominal_pain",
+    "label": "Abdominal Pain",
+    "system": "Digestive & Abdominal",
+    "severity": 4
+  },
+  {
+    "slug": "acidity",
+    "label": "Acidity",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "acute_liver_failure",
+    "label": "Acute Liver Failure",
+    "system": "Digestive & Abdominal",
+    "severity": 6
+  },
+  {
+    "slug": "belly_pain",
+    "label": "Belly Pain",
+    "system": "Digestive & Abdominal",
+    "severity": 4
+  },
+  {
+    "slug": "blood_in_stool",
+    "label": "Blood in Stool / Rectal Bleeding",
+    "system": "Digestive & Abdominal",
+    "severity": 7
+  },
+  {
+    "slug": "constipation",
+    "label": "Constipation",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "diarrhoea",
+    "label": "Diarrhea",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "difficulty_swallowing",
+    "label": "Difficulty Swallowing (Dysphagia)",
+    "system": "Digestive & Abdominal",
+    "severity": 6
+  },
+  {
+    "slug": "distention_of_abdomen",
+    "label": "Distention Of Abdomen",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "excessive_hunger",
+    "label": "Excessive Hunger",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "early_satiety",
+    "label": "Feeling Full Quickly (Early Satiety)",
+    "system": "Digestive & Abdominal",
+    "severity": 5
+  },
+  {
+    "slug": "history_of_alcohol_consumption",
+    "label": "History Of Alcohol Consumption",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "increased_appetite",
+    "label": "Increased Appetite",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "indigestion",
+    "label": "Indigestion",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "irritation_in_anus",
+    "label": "Irritation In Anus",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "loss_of_appetite",
+    "label": "Loss Of Appetite",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "nausea",
+    "label": "Nausea",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "pain_during_bowel_movements",
+    "label": "Pain During Bowel Movements",
+    "system": "Digestive & Abdominal",
+    "severity": 4
+  },
+  {
+    "slug": "pain_in_anal_region",
+    "label": "Pain In Anal Region",
+    "system": "Digestive & Abdominal",
+    "severity": 4
+  },
+  {
+    "slug": "passage_of_gases",
+    "label": "Passage Of Gases",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "persistent_change_in_bowel_habits",
+    "label": "Persistent Change in Bowel Habits",
+    "system": "Digestive & Abdominal",
+    "severity": 6
+  },
+  {
+    "slug": "stomach_bleeding",
+    "label": "Stomach Bleeding",
+    "system": "Digestive & Abdominal",
+    "severity": 6
+  },
+  {
+    "slug": "stomach_pain",
+    "label": "Stomach Pain",
+    "system": "Digestive & Abdominal",
+    "severity": 4
+  },
+  {
+    "slug": "swelling_of_stomach",
+    "label": "Swelling Of Stomach",
+    "system": "Digestive & Abdominal",
+    "severity": 3
+  },
+  {
+    "slug": "vomiting",
+    "label": "Vomiting",
+    "system": "Digestive & Abdominal",
+    "severity": 4
+  },
+  {
+    "slug": "yellowish_skin",
+    "label": "Yellowish Skin",
+    "system": "Digestive & Abdominal",
+    "severity": 4
+  },
+  {
+    "slug": "blackheads",
+    "label": "Blackheads",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "blister",
+    "label": "Blister",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "breast_lump",
+    "label": "Breast Lump or Thickening",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 7
+  },
+  {
+    "slug": "brittle_nails",
+    "label": "Brittle Nails",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "changing_skin_mole",
+    "label": "Changing or Asymmetric Skin Mole",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 6
+  },
+  {
+    "slug": "dischromic_patches",
+    "label": "Discolored Skin Patches",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "easy_bruising",
+    "label": "Easy Bruising",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 5
+  },
+  {
+    "slug": "enlarged_thyroid",
+    "label": "Enlarged Thyroid",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "inflammatory_nails",
+    "label": "Inflammatory Nails",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "internal_itching",
+    "label": "Internal Itching",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "itching",
+    "label": "Itching",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "nipple_discharge",
+    "label": "Nipple Discharge or Retraction",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 6
+  },
+  {
+    "slug": "nodal_skin_eruptions",
+    "label": "Nodal Skin Eruptions",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "painless_lymph_node_swelling",
+    "label": "Painless Swollen Lymph Nodes",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 6
+  },
+  {
+    "slug": "pale_skin",
+    "label": "Pale Skin (Pallor)",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 4
+  },
+  {
+    "slug": "prominent_veins_on_calf",
+    "label": "Prominent Veins On Calf",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "pus_filled_pimples",
+    "label": "Pus Filled Pimples",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "red_spots_over_body",
+    "label": "Red Spots Over Body",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "silver_like_dusting",
+    "label": "Silver Like Dusting",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "skin_peeling",
+    "label": "Skin Peeling",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "skin_rash",
+    "label": "Skin Rash",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "scurring",
+    "label": "Skin Scarring",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "small_dents_in_nails",
+    "label": "Small Dents In Nails",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "swelled_lymph_nodes",
+    "label": "Swelled Lymph Nodes",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 3
+  },
+  {
+    "slug": "unexplained_lump",
+    "label": "Unexplained Skin or Soft-Tissue Lump",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 6
+  },
+  {
+    "slug": "yellow_crust_ooze",
+    "label": "Yellow Crust Ooze",
+    "system": "Skin, Breast & Lymphatic",
+    "severity": 4
+  },
+  {
+    "slug": "back_pain",
+    "label": "Back Pain",
+    "system": "Musculoskeletal",
+    "severity": 4
+  },
+  {
+    "slug": "cramps",
+    "label": "Cramps",
+    "system": "Musculoskeletal",
+    "severity": 3
+  },
+  {
+    "slug": "bone_pain",
+    "label": "Deep Bone Pain",
+    "system": "Musculoskeletal",
+    "severity": 6
+  },
+  {
+    "slug": "hip_joint_pain",
+    "label": "Hip Joint Pain",
+    "system": "Musculoskeletal",
+    "severity": 4
+  },
+  {
+    "slug": "joint_pain",
+    "label": "Joint Pain",
+    "system": "Musculoskeletal",
+    "severity": 4
+  },
+  {
+    "slug": "knee_pain",
+    "label": "Knee Pain",
+    "system": "Musculoskeletal",
+    "severity": 4
+  },
+  {
+    "slug": "movement_stiffness",
+    "label": "Movement Stiffness",
+    "system": "Musculoskeletal",
+    "severity": 3
+  },
+  {
+    "slug": "muscle_pain",
+    "label": "Muscle Pain",
+    "system": "Musculoskeletal",
+    "severity": 4
+  },
+  {
+    "slug": "muscle_wasting",
+    "label": "Muscle Wasting",
+    "system": "Musculoskeletal",
+    "severity": 3
+  },
+  {
+    "slug": "muscle_weakness",
+    "label": "Muscle Weakness",
+    "system": "Musculoskeletal",
+    "severity": 4
+  },
+  {
+    "slug": "painful_walking",
+    "label": "Painful Walking",
+    "system": "Musculoskeletal",
+    "severity": 4
+  },
+  {
+    "slug": "swelling_joints",
+    "label": "Swelling Joints",
+    "system": "Musculoskeletal",
+    "severity": 3
+  },
+  {
+    "slug": "swollen_extremities",
+    "label": "Swollen Extremities",
+    "system": "Musculoskeletal",
+    "severity": 4
+  },
+  {
+    "slug": "swollen_legs",
+    "label": "Swollen Legs",
+    "system": "Musculoskeletal",
+    "severity": 4
+  },
+  {
+    "slug": "weakness_in_limbs",
+    "label": "Weakness In Limbs",
+    "system": "Musculoskeletal",
+    "severity": 4
+  },
+  {
+    "slug": "body_aches",
+    "label": "Widespread Body Aches",
+    "system": "Musculoskeletal",
+    "severity": 3
+  },
+  {
+    "slug": "chills",
+    "label": "Chills",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "cold_hands_and_feet",
+    "label": "Cold Hands and Feet",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "dehydration",
+    "label": "Dehydration",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "night_sweats",
+    "label": "Drenching Night Sweats",
+    "system": "Systemic & General",
+    "severity": 5
+  },
+  {
+    "slug": "family_history",
+    "label": "Family History",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "fatigue",
+    "label": "Fatigue",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "fluid_overload",
+    "label": "Fluid Overload",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "frequent_bleeding_gums_nose",
+    "label": "Frequent Nosebleeds or Bleeding Gums",
+    "system": "Systemic & General",
+    "severity": 6
+  },
+  {
+    "slug": "high_fever",
+    "label": "High Fever",
+    "system": "Systemic & General",
+    "severity": 6
+  },
+  {
+    "slug": "irregular_sugar_level",
+    "label": "Irregular Sugar Level",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "malaise",
+    "label": "Malaise",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "mild_fever",
+    "label": "Mild Fever",
+    "system": "Systemic & General",
+    "severity": 4
+  },
+  {
+    "slug": "obesity",
+    "label": "Obesity",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "receiving_blood_transfusion",
+    "label": "Receiving Blood Transfusion",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "receiving_unsterile_injections",
+    "label": "Receiving Unsterile Injections",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "shivering",
+    "label": "Shivering",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "sleep_disturbance",
+    "label": "Sleep Disturbance / Insomnia",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "sweating",
+    "label": "Sweating",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "swollen_blood_vessels",
+    "label": "Swollen Blood Vessels",
+    "system": "Systemic & General",
+    "severity": 4
+  },
+  {
+    "slug": "toxic_look_typhos",
+    "label": "Toxic / Severely Ill Appearance",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "weight_gain",
+    "label": "Weight Gain",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "weight_loss",
+    "label": "Weight Loss",
+    "system": "Systemic & General",
+    "severity": 3
+  },
+  {
+    "slug": "abnormal_menstruation",
+    "label": "Abnormal Menstruation",
+    "system": "Urinary & Reproductive",
+    "severity": 3
+  },
+  {
+    "slug": "bladder_discomfort",
+    "label": "Bladder Discomfort",
+    "system": "Urinary & Reproductive",
+    "severity": 3
+  },
+  {
+    "slug": "blood_in_urine",
+    "label": "Blood in Urine (Hematuria)",
+    "system": "Urinary & Reproductive",
+    "severity": 7
+  },
+  {
+    "slug": "burning_micturition",
+    "label": "Burning Urination",
+    "system": "Urinary & Reproductive",
+    "severity": 3
+  },
+  {
+    "slug": "continuous_feel_of_urine",
+    "label": "Continuous Feel Of Urine",
+    "system": "Urinary & Reproductive",
+    "severity": 3
+  },
+  {
+    "slug": "dark_urine",
+    "label": "Dark Urine",
+    "system": "Urinary & Reproductive",
+    "severity": 3
+  },
+  {
+    "slug": "extra_marital_contacts",
+    "label": "Extra Marital Contacts",
+    "system": "Urinary & Reproductive",
+    "severity": 3
+  },
+  {
+    "slug": "polyuria",
+    "label": "Frequent Excess Urination (Polyuria)",
+    "system": "Urinary & Reproductive",
+    "severity": 3
+  },
+  {
+    "slug": "pelvic_pain",
+    "label": "Pelvic Pain or Pressure",
+    "system": "Urinary & Reproductive",
+    "severity": 5
+  },
+  {
+    "slug": "spotting_urination",
+    "label": "Spotting During Urination",
+    "system": "Urinary & Reproductive",
+    "severity": 3
+  },
+  {
+    "slug": "yellow_urine",
+    "label": "Yellow Urine",
+    "system": "Urinary & Reproductive",
+    "severity": 4
+  },
+  {
+    "slug": "blurred_and_distorted_vision",
+    "label": "Blurred / Distorted Vision",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 4
+  },
+  {
+    "slug": "double_vision",
+    "label": "Double Vision (Diplopia)",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 6
+  },
+  {
+    "slug": "drying_and_tingling_lips",
+    "label": "Drying And Tingling Lips",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "facial_sinus_pressure",
+    "label": "Facial or Sinus Pressure",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "foul_smell_of_urine",
+    "label": "Foul-Smelling Urine",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "loss_of_smell",
+    "label": "Loss Of Smell",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "altered_taste",
+    "label": "Loss or Alteration of Taste",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "nasal_congestion",
+    "label": "Nasal Congestion / Stuffy Nose",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 2
+  },
+  {
+    "slug": "eye_tearing_unilateral",
+    "label": "One-Sided Eye Tearing",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 4
+  },
+  {
+    "slug": "pain_behind_the_eyes",
+    "label": "Pain Behind The Eyes",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 4
+  },
+  {
+    "slug": "hoarseness",
+    "label": "Persistent Hoarse Voice",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 5
+  },
+  {
+    "slug": "puffy_face_and_eyes",
+    "label": "Puffy Face And Eyes",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "red_sore_around_nose",
+    "label": "Red Sore Around Nose",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "redness_of_eyes",
+    "label": "Redness Of Eyes",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "ear_ringing_tinnitus",
+    "label": "Ringing in Ears (Tinnitus)",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "runny_nose",
+    "label": "Runny Nose",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "sore_throat",
+    "label": "Sore Throat",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "sunken_eyes",
+    "label": "Sunken Eyes",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "ulcers_on_tongue",
+    "label": "Ulcers On Tongue",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "visual_disturbances",
+    "label": "Visual Disturbances",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "watering_from_eyes",
+    "label": "Watering From Eyes",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 3
+  },
+  {
+    "slug": "yellowing_of_eyes",
+    "label": "Yellowing Of Eyes",
+    "system": "Eyes, Ears, Nose & Throat",
+    "severity": 4
+  }
+]
