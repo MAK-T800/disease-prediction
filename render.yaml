@@ -6,12 +6,16 @@ services:
     runtime: python
     plan: free
     region: singapore
-    buildCommand: pip install --upgrade pip && pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 && pip install -r requirements.txt
-    startCommand: gunicorn --chdir screening --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT server:app
+    buildCommand: pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
+    startCommand: gunicorn --chdir screening --workers 1 --threads 2 --timeout 120 --bind 0.0.0.0:$PORT server:app
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.5
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
       - key: ALLOWED_ORIGINS
         value: "*"

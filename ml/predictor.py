@@ -5,10 +5,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any
+import warnings
 
 import joblib
 import numpy as np
-import pandas as pd
 
 from ml.clinical_catalog import BODY_SYSTEMS, CATEGORIES
 from ml.nlp_extractor import SymptomNLPExtractor
@@ -273,13 +273,14 @@ class DiseasePredictor:
                 "disclaimer": DISCLAIMER_TEXT,
             }
 
-        # Build 1-row DataFrame preserving feature names for sklearn & LightGBM
+        # Run inference with pure NumPy array (avoids heavy pandas runtime dependency in cloud containers)
         vec = np.zeros((1, len(self.feature_columns)), dtype=np.float32)
         for slug in active_symptoms:
             vec[0, self.feature_index[slug]] = 1.0
-        X_input = pd.DataFrame(vec, columns=self.feature_columns)
 
-        probs = self.ensemble.predict_proba(X_input)[0]
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="X does not have valid feature names")
+            probs = self.ensemble.predict_proba(vec)[0]
         class_names = self.label_encoder.classes_
 
         # Aggregate full probability mass across clinical categories

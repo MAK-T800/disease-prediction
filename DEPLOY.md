@@ -12,8 +12,8 @@ This repository is pre-configured for **Split Deployment**:
 1. Go to [Render Dashboard](https://dashboard.render.com/) -> **New +** -> **Blueprint**.
 2. Connect your GitHub repository (`MAK-T800/disease-prediction`).
 3. Render automatically reads [`render.yaml`](render.yaml) and creates the **`medpredict-api`** web service:
-   - Installs CPU-only PyTorch (`--index-url https://download.pytorch.org/whl/cpu`) + `requirements.txt`.
-   - Starts Gunicorn: `gunicorn --chdir screening --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT server:app`.
+   - Installs lightweight runtime packages from `requirements.txt` (pure-NumPy vision/MRI inference — no PyTorch or Pandas needed on Render!).
+   - Starts Gunicorn: `gunicorn --chdir screening --workers 1 --threads 2 --timeout 120 --bind 0.0.0.0:$PORT server:app`.
    - Health check: `/api/health`.
 4. Wait for the first deploy to turn **Live**, then copy your backend URL (e.g., `https://medpredict-api.onrender.com`).
 
