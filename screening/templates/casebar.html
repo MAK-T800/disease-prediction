@@ -1,17 +1,43 @@
-<style>
-#casebar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:13px 16px;background:#123b40;color:white;border-radius:14px;font:14px/1.35 system-ui;position:sticky;top:0;z-index:1200;box-shadow:0 4px 16px #06262315}
-#casebar a{color:white;text-decoration:none;font-weight:650}
-#casebar a:hover{text-decoration:underline}
-#casebar span{color:#b4ddd9}#casebar .spacer{flex:1}
-#casebar button{font:600 14px system-ui;background:#b4f1ce;border:none;border-radius:8px;padding:8px 13px;color:#123b40;cursor:pointer;margin:0;width:auto}
-#casebar button[hidden]{display:none}#casebar button:disabled{background:#dae8e3}
-#casebar #caseNote{color:#fff4ce;max-width:300px}
-</style>
-<div id="casebar">
-<a href="/">← Dashboard</a><span id="caseId"></span><div class="spacer"></div>
-<span id="caseNote" role="status"></span>
-<button type="button" id="addCase" hidden>Add to report</button>
-<a id="caseReport" href="/#report">Report</a>
+<header class="site-header" id="casebar">
+  <div class="wrap top">
+    <a class="brand" href="/">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#a8f0cd"/>
+        <path d="M4 19H11L15 9L20 27L24 15L27 19H32" fill="none" stroke="#0c3238" stroke-width="2.7" stroke-linejoin="round"/>
+      </svg>
+      MedPredict
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="/">← All Tools</a>
+      <a href="/symptoms" class="{{ 'active' if name=='symptoms' else '' }}">Symptoms (66)</a>
+      <a id="caseReport" href="/#report">Case report</a>
+    </nav>
+    <div class="header-right">
+      <span id="caseNote" role="status" style="font-size:12.5px;color:#fff3c4"></span>
+      <button type="button" id="addCase" class="btn-save-report" hidden>Save to case report</button>
+      <span class="case-chip">Case: <strong id="caseId"></strong></span>
+    </div>
+  </div>
+</header>
+<div class="tool-strip-bar">
+  <nav class="wrap tool-strip" aria-label="Screening modules">
+    <a href="/symptoms" class="{{ 'active' if name=='symptoms' else '' }}">Symptoms</a>
+    <span class="group-sep">Clinical</span>
+    <a href="/cardiac" class="{{ 'active' if name=='cardiac' else '' }}">Heart</a>
+    <a href="/diabetes" class="{{ 'active' if name=='diabetes' else '' }}">HbA1c</a>
+    <a href="/ckd" class="{{ 'active' if name=='ckd' else '' }}">Kidney</a>
+    <a href="/anemia" class="{{ 'active' if name=='anemia' else '' }}">Anemia</a>
+    <span class="group-sep">Stages</span>
+    <a href="/pediatric" class="{{ 'active' if name=='pediatric' else '' }}">Pediatric</a>
+    <a href="/maternal" class="{{ 'active' if name=='maternal' else '' }}">Maternal</a>
+    <a href="/geriatric" class="{{ 'active' if name=='geriatric' else '' }}">Geriatric</a>
+    <span class="group-sep">Signals</span>
+    <a href="/ecg" class="{{ 'active' if name=='ecg' else '' }}">ECG</a>
+    <a href="/eeg" class="{{ 'active' if name=='eeg' else '' }}">EEG</a>
+    <span class="group-sep">Imaging</span>
+    <a href="/xray" class="{{ 'active' if name=='xray' else '' }}">Chest X-ray</a>
+    <a href="/skin" class="{{ 'active' if name=='skin' else '' }}">Skin</a>
+    <a href="/mri" class="{{ 'active' if name=='mri' else '' }}">Brain MRI</a>
+  </nav>
 </div>
-{% if name=='symptoms' %}<div style="padding:12px 5%;background:#fff1dd;color:#793b15;font:15px system-ui">Research only. Use fictional or de-identified symptoms. Synthetic training and test records overlap. Rankings cannot establish a diagnosis. In an emergency in India, call 112 immediately.</div>{% endif %}
 <script src="/static/cases.js"></script>

@@ -1,4 +1,4 @@
-/* MedPredict ML interactive symptom picker, NLP extractor, and differential dashboard */
+/* MedPredict ML interactive symptom picker, NLP extractor, and live differential dashboard */
 
 const state = {
   symptoms: [],
@@ -8,6 +8,7 @@ const state = {
   searchQuery: "",
   selectedSlugs: new Set(),
   slugToItem: new Map(),
+  hasRunOnce: false,
 };
 
 const CATEGORY_CLASS = {
@@ -25,11 +26,25 @@ const URGENCY_LABELS = {
   routine_self_care: "Routine Care",
 };
 
+const SHORT_SYSTEM = {
+  "Neurological & Head": "Head & Neuro",
+  "Respiratory & Chest": "Chest & Lungs",
+  "Digestive & Abdominal": "Stomach & Gut",
+  "Skin, Breast & Lymphatic": "Skin & Nodes",
+  "Musculoskeletal": "Muscles & Joints",
+  "Systemic & General": "General",
+  "Urinary & Reproductive": "Urinary",
+  "Eyes, Ears, Nose & Throat": "Eyes & ENT",
+};
+
 function escapeHtml(text) {
   const div = document.createElement("div");
   div.textContent = text ?? "";
   return div.innerHTML;
 }
+
+let demoPreset = false;
+let symptomVersion = 0;
 
 async function initApp() {
   const [symResp, infoResp] = await Promise.all([
@@ -51,8 +66,6 @@ async function initApp() {
   bindEvents();
 }
 
-let demoPreset = false;
-let symptomVersion = 0;
 function renderPresets() {
   const container = document.getElementById("presetsContainer");
   container.innerHTML = "";
@@ -60,12 +73,14 @@ function renderPresets() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "preset-btn";
-    btn.textContent = preset.title;
+    btn.textContent = preset.title.replace(/\s*\([^)]*\)/, "");
+    btn.title = preset.title;
     btn.addEventListener("click", () => {
       demoPreset = true;
+      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.toggle("active", b === btn));
       state.selectedSlugs = new Set(preset.symptoms.filter((s) => state.slugToItem.has(s)));
       document.getElementById("freeTextInput").value = preset.text || "";
-      document.getElementById("nlpFeedback").textContent = "Loaded clinical preset";
+      document.getElementById("nlpFeedback").textContent = `Loaded "${preset.title}"`;
       document.getElementById("negatedTray").classList.add("hidden");
       renderSelectedChips();
       renderSymptomGrid();
@@ -82,7 +97,7 @@ function renderSystemTabs() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "system-tab" + (state.activeSystem === sys ? " active" : "");
-    btn.textContent = sys;
+    btn.textContent = SHORT_SYSTEM[sys] || sys;
     btn.addEventListener("click", () => {
       state.activeSystem = sys;
       renderSystemTabs();
@@ -97,7 +112,8 @@ function renderSymptomGrid() {
   const q = state.searchQuery.trim().toLowerCase();
 
   const filtered = state.symptoms.filter((item) => {
-    const inSystem = state.activeSystem === "All" || item.system === state.activeSystem;
+    // When searching by text, search across ALL body systems so users never miss a symptom!
+    const inSystem = q ? true : (state.activeSystem === "All" || item.system === state.activeSystem);
     if (!inSystem) return false;
     if (!q) return true;
     return (
@@ -108,7 +124,7 @@ function renderSymptomGrid() {
   });
 
   if (filtered.length === 0) {
-    grid.innerHTML = '<span class="empty-chips-hint">No matching symptoms found.</span>';
+    grid.innerHTML = '<span class="empty-chips-hint">No matching symptoms found. Try describing it in the text box above.</span>';
     return;
   }
 
@@ -118,14 +134,27 @@ function renderSymptomGrid() {
     pill.type = "button";
     const isActive = state.selectedSlugs.has(item.slug);
     pill.className = "symptom-pill" + (isActive ? " active" : "");
-    pill.textContent = item.label;
+    pill.textContent = (isActive ? "✓ " : "") + item.label;
     pill.title = `${item.system} (severity ${item.severity}/7)`;
     pill.addEventListener("click", () => toggleSymptom(item.slug));
     grid.appendChild(pill);
   });
 }
 
+function maybeLivePredict() {
+  const live = document.getElementById("liveUpdateToggle")?.checked;
+  if (!live) return;
+  if (state.selectedSlugs.size > 0) {
+    runPrediction();
+  } else if (state.hasRunOnce) {
+    document.getElementById("resultsContainer").classList.add("hidden");
+    document.getElementById("emptyStateCard").classList.remove("hidden");
+  }
+}
+
 function toggleSymptom(slug) {
+  demoPreset = false;
+  document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
   if (state.selectedSlugs.has(slug)) {
     state.selectedSlugs.delete(slug);
   } else {
@@ -133,6 +162,7 @@ function toggleSymptom(slug) {
   }
   renderSelectedChips();
   renderSymptomGrid();
+  maybeLivePredict();
 }
 
 function renderSelectedChips() {
@@ -143,7 +173,7 @@ function renderSelectedChips() {
   countEl.textContent = String(state.selectedSlugs.size);
 
   if (state.selectedSlugs.size === 0) {
-    tray.innerHTML = '<span class="empty-chips-hint">No symptoms selected yet. Pick below or describe above.</span>';
+    tray.innerHTML = '<span class="empty-chips-hint">Select symptoms below, type above, or pick a scenario.</span>';
     return;
   }
 
@@ -164,11 +194,11 @@ async function extractFromText() {
   const negTray = document.getElementById("negatedTray");
 
   if (!text) {
-    feedback.textContent = "Type a symptom description first.";
+    feedback.textContent = "Type a short description above first.";
     return;
   }
 
-  feedback.textContent = "Extracting...";
+  feedback.textContent = "Detecting…";
   const resp = await fetch("/api/extract-symptoms", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -182,11 +212,11 @@ async function extractFromText() {
 
   feedback.textContent =
     matched.length > 0
-      ? `Detected ${matched.length} symptom${matched.length > 1 ? "s" : ""} from text.`
-      : "No canonical symptoms matched — try selecting from the list below.";
+      ? `✓ Added ${matched.length} symptom${matched.length > 1 ? "s" : ""} from text`
+      : "No exact symptoms detected — pick pills below.";
 
   if (negated.length > 0) {
-    negTray.innerHTML = `<strong>Excluded (negated in text):</strong> ${negated.map((n) => escapeHtml(n.label)).join(", ")}`;
+    negTray.innerHTML = `<strong>Excluded (negated):</strong> ${negated.map((n) => escapeHtml(n.label)).join(", ")}`;
     negTray.classList.remove("hidden");
   } else {
     negTray.classList.add("hidden");
@@ -194,6 +224,7 @@ async function extractFromText() {
 
   renderSelectedChips();
   renderSymptomGrid();
+  maybeLivePredict();
 }
 
 async function runPrediction() {
@@ -204,7 +235,7 @@ async function runPrediction() {
   const topK = Number(document.getElementById("topKSelect").value || 5);
 
   analyzeBtn.disabled = true;
-  analyzeBtn.textContent = "Analyzing...";
+  analyzeBtn.textContent = "Analyzing…";
 
   try {
     const resp = await fetch("/api/predict", {
@@ -220,18 +251,29 @@ async function runPrediction() {
 
     if (ticket !== symptomVersion) return;
     if (!data.ok) {
-      document.getElementById("nlpFeedback").textContent = data.error || "Please provide at least one symptom.";
+      document.getElementById("nlpFeedback").textContent = data.error || "Please select or type at least one symptom.";
       return;
     }
 
-    // Sync any newly extracted symptoms from free text into the active chips tray
-    (data.active_symptoms || []).forEach((s) => state.selectedSlugs.add(s.slug));
-    renderSelectedChips();
-    renderSymptomGrid();
+    state.hasRunOnce = true;
+    // Sync newly extracted symptoms into chips without re-triggering version invalidation loop
+    let addedNew = false;
+    (data.active_symptoms || []).forEach((s) => {
+      if (!state.selectedSlugs.has(s.slug)) {
+        state.selectedSlugs.add(s.slug);
+        addedNew = true;
+      }
+    });
+    if (addedNew) {
+      const savedTicket = symptomVersion;
+      renderSelectedChips();
+      symptomVersion = savedTicket;
+      renderSymptomGrid();
+    }
 
     const negTray = document.getElementById("negatedTray");
     if (data.negated_from_text && data.negated_from_text.length > 0) {
-      negTray.innerHTML = `<strong>Excluded (negated in text):</strong> ${data.negated_from_text
+      negTray.innerHTML = `<strong>Excluded (negated):</strong> ${data.negated_from_text
         .map((n) => escapeHtml(n.label))
         .join(", ")}`;
       negTray.classList.remove("hidden");
@@ -241,7 +283,7 @@ async function runPrediction() {
     window.CaseLab?.offer(data.summary, demoPreset);
   } finally {
     analyzeBtn.disabled = false;
-    analyzeBtn.textContent = "Analyze Symptoms";
+    analyzeBtn.textContent = "Analyze Symptoms →";
   }
 }
 
@@ -249,7 +291,7 @@ function renderResults(data) {
   document.getElementById("emptyStateCard").classList.add("hidden");
   document.getElementById("resultsContainer").classList.remove("hidden");
 
-  // 1) Triage Banner
+  // 1) Triage Banner + Inline Save-to-Report button
   const triage = data.triage;
   const triageEl = document.getElementById("triageBanner");
   triageEl.className = `card triage-banner level-${triage.level}`;
@@ -269,9 +311,15 @@ function renderResults(data) {
         </span>
         <h3 class="triage-title">${escapeHtml(triage.title)}</h3>
       </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span id="caseNoteInline" class="small" style="font-weight:600;color:var(--teal)"></span>
+        <button type="button" id="addCaseInline" class="btn btn-save-inline" hidden>Save to case report</button>
+      </div>
     </div>
     <p class="small" style="margin:0;">${escapeHtml(triage.message)}</p>
-    <div class="triage-specialist">Recommended Specialist: ${escapeHtml(triage.recommended_specialist)}</div>
+    <div class="triage-meta-bar">
+      <div class="triage-specialist">Recommended Specialist: ${escapeHtml(triage.recommended_specialist)}</div>
+    </div>
     ${alertsHtml ? `<div class="alert-list">${alertsHtml}</div>` : ""}
   `;
 
@@ -313,7 +361,7 @@ function renderResults(data) {
     watchCard.classList.add("hidden");
   }
 
-  // 4) Top-K Differential Cards
+  // 4) Top-K Differential Cards (Rank #1 expanded, Rank #2+ compact with expandable precautions)
   const listEl = document.getElementById("predictionsList");
   listEl.innerHTML = "";
   (data.predictions || []).forEach((pred) => {
@@ -322,7 +370,7 @@ function renderResults(data) {
     card.className = "pred-card" + (pred.rank === 1 ? " rank-1" : "");
 
     const matchedHtml = (pred.matched_symptoms || [])
-      .map((m) => `<span class="match-tag">${escapeHtml(m.label)}</span>`)
+      .map((m) => `<span class="match-tag">✓ ${escapeHtml(m.label)}</span>`)
       .join("");
 
     const missingHtml = (pred.missing_key_symptoms || [])
@@ -344,7 +392,7 @@ function renderResults(data) {
         </div>
         <div class="pred-prob">
           <div class="prob-num">${pred.probability.toFixed(1)}%</div>
-          <div class="prob-tier">${escapeHtml(pred.confidence_label)} confidence</div>
+          <div class="prob-tier">${escapeHtml(pred.confidence_label)} match</div>
         </div>
       </div>
 
@@ -361,17 +409,25 @@ function renderResults(data) {
 
       <p class="pred-desc">${escapeHtml(pred.description)}</p>
 
-      ${matchedHtml ? `<div class="sub-block"><div class="sub-label">Supporting Symptoms Matched</div><div class="tag-row">${matchedHtml}</div></div>` : ""}
+      ${matchedHtml ? `<div class="sub-block"><div class="sub-label">Matched Symptoms</div><div class="tag-row">${matchedHtml}</div></div>` : ""}
 
       ${missingHtml ? `<div class="sub-block"><div class="sub-label">Refine Differential — Also Check For</div><div class="tag-row">${missingHtml}</div></div>` : ""}
 
-      ${precautionsHtml ? `<div class="sub-block"><div class="sub-label">Recommended Next Steps &amp; Precautions</div><ul class="precaution-list">${precautionsHtml}</ul></div>` : ""}
+      ${
+        precautionsHtml
+          ? `<details class="prec-drawer" ${pred.rank === 1 ? "open" : ""}>
+               <summary>Recommended Next Steps &amp; Precautions</summary>
+               <ul class="precaution-list">${precautionsHtml}</ul>
+             </details>`
+          : ""
+      }
     `;
 
     card.querySelectorAll(".add-sym-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const slug = btn.getAttribute("data-slug");
         if (slug) {
+          demoPreset = false;
           state.selectedSlugs.add(slug);
           renderSelectedChips();
           renderSymptomGrid();
@@ -446,21 +502,40 @@ function renderBenchmarks(info) {
 }
 
 function bindEvents() {
-  document.getElementById("freeTextInput").addEventListener("input",()=>{symptomVersion++;window.CaseLab?.clear();});
+  const textEl = document.getElementById("freeTextInput");
+  textEl.addEventListener("input", () => {
+    demoPreset = false;
+    symptomVersion++;
+    window.CaseLab?.clear();
+  });
+  textEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      runPrediction();
+    }
+  });
+
   document.getElementById("symptomSearch").addEventListener("input", (e) => {
     state.searchQuery = e.target.value;
     renderSymptomGrid();
+  });
+
+  document.getElementById("topKSelect").addEventListener("change", () => {
+    if (state.selectedSlugs.size > 0 || textEl.value.trim()) runPrediction();
   });
 
   document.getElementById("extractBtn").addEventListener("click", extractFromText);
   document.getElementById("analyzeBtn").addEventListener("click", runPrediction);
 
   document.getElementById("clearAllBtn").addEventListener("click", () => {
-    demoPreset=false;
+    demoPreset = false;
+    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
     state.selectedSlugs.clear();
-    document.getElementById("freeTextInput").value = "";
+    textEl.value = "";
     document.getElementById("nlpFeedback").textContent = "";
     document.getElementById("negatedTray").classList.add("hidden");
+    document.getElementById("resultsContainer").classList.add("hidden");
+    document.getElementById("emptyStateCard").classList.remove("hidden");
     renderSelectedChips();
     renderSymptomGrid();
   });

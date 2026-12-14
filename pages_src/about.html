@@ -1,10 +1,55 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MedPredict · Privacy and credits</title><link rel="stylesheet" href="dashboard.css"></head>
-<body><main class="wrap"><section><a href="index.html">← Dashboard</a><h1>Privacy and credits</h1>
-<h2>Educational use only</h2><p>Use fictional inputs or the included teaching examples. Never enter real patient data. The models have limited validation and cannot diagnose or rule out disease. No clinical care, emergency monitoring, or individual medical recommendations. For emergencies in India call 112.</p>
-<h2>Where data goes</h2><p>This static demo computes scores within your browser. It downloads site resources, model parameters and example files from GitHub Pages. The host receives normal web requests including network metadata. The demo does not upload entered values or selected files. Case summaries use this tab's session storage. Delete cases before leaving a shared device. Browser session restoration can restore them. Saved PDFs and masks remain on your device. The local Python edition has additional features.</p>
-<h2>Data and limitations</h2><p>All original study descriptions, model limitations, transformations, credits and license terms appear in the <a href="https://github.com/MAK-T800/disease-prediction/blob/main/screening/README.md">research guide</a>. Use this site for noncommercial research and education only. The demo uses transformed excerpts and converted weights.</p>
-<ul><li>Yang et al., <a href="https://medmnist.com/">MedMNIST</a>. Pediatric PneumoniaMNIST (Kermany et al., CC BY 4.0) and DermaMNIST (Tschandl et al., HAM10000, CC BY-NC 4.0).</li>
-<li>Buda, Saha and Mazurowski, <a href="https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation">LGG segmentation</a>, TCGA-LGG via TCIA. MRI adaptations under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</li>
-<li>Moody and Mark, <a href="https://doi.org/10.13026/C2F305">MIT-BIH</a> and Guttag, <a href="https://doi.org/10.13026/C2K01R">CHB-MIT</a>, PhysioNet, <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a>.</li>
-<li>CDC NHANES 2015–18. UCI Heart Disease, Chronic Kidney Disease and Maternal Health Risk, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Synthetic symptom data and model details in the research guide.</li></ul></section></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MedPredict · Privacy and Credits</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap top">
+    <a class="brand" href="index.html">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#a8f0cd"/>
+        <path d="M4 19H11L15 9L20 27L24 15L27 19H32" fill="none" stroke="#0c3238" stroke-width="2.7" stroke-linejoin="round"/>
+      </svg>
+      MedPredict
+    </a>
+    <nav class="top-nav"><a href="index.html">← Back to Dashboard</a><a href="symptoms.html">Symptoms (66)</a></nav>
+  </div>
+</header>
+<main class="wrap module-page">
+  <section class="card-panel" style="max-width:860px;margin:0 auto">
+    <span class="eyebrow">DOCUMENTATION &amp; ATTRIBUTIONS</span>
+    <h1 style="margin:6px 0 16px">Privacy, Limitations &amp; Dataset Credits</h1>
+
+    <h2 style="margin-top:18px">Educational Use Only</h2>
+    <p style="margin-top:6px;color:var(--muted)">
+      Use fictional inputs or the included teaching examples only. Never enter real patient identifiers.
+      These research models have limited cohort validation and cannot diagnose or rule out disease, cancer, or neurological emergencies.
+      For emergencies in India, call <strong>112</strong> immediately.
+    </p>
+
+    <h2 style="margin-top:20px">Where Your Data Goes</h2>
+    <p style="margin-top:6px;color:var(--muted)">
+      This static browser edition runs 100% of inference locally inside your browser tab. GitHub Pages serves static HTML, model weights,
+      and sample files (receiving normal HTTP request metadata), while your entered numbers, symptom selections, and selected local files
+      are never uploaded to any server. Active case reports live in <code>sessionStorage</code> for the current tab; saved PDFs and PNG masks stay on your device.
+    </p>
+
+    <h2 style="margin-top:20px">Datasets &amp; Licenses</h2>
+    <p style="margin-top:6px;color:var(--muted)">
+      Detailed cohort descriptions, subgroup metrics, and methodology notes appear in the
+      <a href="https://github.com/MAK-T800/disease-prediction/blob/main/screening/README.md" style="color:var(--accent);font-weight:600">Research Guide</a>:
+    </p>
+    <ul style="color:var(--muted);font-size:14px;line-height:1.65;padding-left:20px">
+      <li>Yang et al., <a href="https://medmnist.com/" style="color:var(--accent)">MedMNIST</a> — Pediatric PneumoniaMNIST (Kermany et al., CC BY 4.0) &amp; DermaMNIST (Tschandl et al., HAM10000, CC BY-NC 4.0).</li>
+      <li>Buda, Saha &amp; Mazurowski, <a href="https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation" style="color:var(--accent)">TCGA-LGG Brain MRI FLAIR Segmentation</a> via TCIA (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color:var(--accent)">CC BY-NC-SA 4.0</a>).</li>
+      <li>Moody &amp; Mark (<a href="https://doi.org/10.13026/C2F305" style="color:var(--accent)">MIT-BIH Arrhythmia</a>) and Guttag (<a href="https://doi.org/10.13026/C2K01R" style="color:var(--accent)">CHB-MIT Scalp EEG</a>), PhysioNet (<a href="https://opendatacommons.org/licenses/by/1-0/" style="color:var(--accent)">ODC-By 1.0</a>).</li>
+      <li>CDC NHANES 2015–18; UCI Heart Disease, Chronic Kidney Disease &amp; Maternal Health Risk (<a href="https://creativecommons.org/licenses/by/4.0/" style="color:var(--accent)">CC BY 4.0</a>); public &amp; clinically augmented 66-disease symptom profiles.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

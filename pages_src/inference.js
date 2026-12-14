@@ -1,4 +1,6 @@
 /* Local browser inference. No form data is sent across the network. */
+window.STATIC_PRINT_PDF = true;
+
 function describeCase(c){
  const pair=(k,labels)=>c[k]==null?'Unknown':labels[c[k]];
  return [c.id,'Age '+(c.age??'unknown'),pair('sex',['Female','Male']),
@@ -61,7 +63,7 @@ window.MedAPI=(()=>{
   let unsure=score>=.35&&score<=.65;
   if(k==='anemia')unsure=Math.abs(score-cut)<=.02;
   if(['pediatric','geriatric','maternal'].includes(k))unsure=Math.abs(score-cut)<=Math.min(.05,cut/2);
-  return {score,unsure,baseline:a.intercept,contributions:Object.fromEntries(a.fields.map((f,i)=>[f,effects[i]]))};
+  return {score,threshold:cut,unsure,baseline:a.intercept,contributions:Object.fromEntries(a.fields.map((f,i)=>[f,effects[i]]))};
  }
  // Channel-major convolution, folded batch normalization, pooling and U-Net skip connections.
  function conv(input,layer){
@@ -102,15 +104,15 @@ window.MedAPI=(()=>{
    return out;
   });
  }
- let network;
+ const networks={};
  async function image(k,x,a){
   const v=x.pixels,ch=k==='skin'?3:1,size=k==='mri'?80:64;
   if(!Array.isArray(v)||v.length!==size*size*ch||v.some(p=>!Number.isInteger(p)||p<0||p>255))return reject('Invalid pixels.');
   const gray=ch===1?v:Array.from({length:4096},(_,i)=>mean(v.slice(i*3,i*3+3)));
   if(std(gray)<(k==='mri'?3:4))return reject('Insufficient contrast.');
   if(ch===3&&mean(gray.map((_,i)=>{const pix=v.slice(i*3,i*3+3);return Math.max(...pix)-Math.min(...pix)}))<3)return reject('Color dermoscopy required.');
-  network??=readWeights(k);
-  const layers=await network;
+  networks[k]??=readWeights(k);
+  const layers=await networks[k];
   let idx=0;
   const apply=t=>conv(t,layers[idx++]),block=t=>apply(apply(t));
   if(k==='mri'){
@@ -135,7 +137,7 @@ window.MedAPI=(()=>{
   const r=['mri','skin','xray'].includes(k)?await image(k,x,a):linear(k,x,a);
   if(r.score===undefined)return r;
   r.status=r.unsure?'uncertain':'research';
-  r.message=r.unsure?'Uncertain. Seek clinical review.':'Educational example only. A score cannot confirm or exclude disease.';
+  r.message=r.unsure?'Uncertain zone near cutoff — seek clinical review.':'Educational research estimate only. Cannot confirm or exclude disease.';
   const details=[],profile={};
   for(const field of ['age','sex','pregnant','diagnosed'])if(x[field]!=null)profile[field]=x[field];
   if(k==='geriatric')profile.diagnosed=x.diabetes;
@@ -146,11 +148,22 @@ window.MedAPI=(()=>{
   return r;
  }
  return async function(path,opts){
+  // Unified browser endpoints for the 66-condition Symptom Checker
+  if(path==='/api/symptoms'&&window.SymptomBrowserEngine)return Response.json(await window.SymptomBrowserEngine.getSymptomsPayload());
+  if(path==='/api/model-info'&&window.SymptomBrowserEngine)return Response.json(await window.SymptomBrowserEngine.getModelInfo());
+  if(path==='/api/extract-symptoms'&&window.SymptomBrowserEngine){
+   const b=JSON.parse(opts?.body||'{}');
+   return Response.json(await window.SymptomBrowserEngine.extractFromText(b.text||''));
+  }
+  if(path==='/api/predict'&&window.SymptomBrowserEngine){
+   const b=JSON.parse(opts?.body||'{}');
+   return Response.json(await window.SymptomBrowserEngine.predict(b));
+  }
   const [,,key,op,index]=path.split('/');
   if(op==='model')return fetch(key+'-v1.json');
   if(op==='image')return fetch(key+'-'+index+'.png');
   if(op==='examples')return fetch(key+'-examples.json');
   if(op==='predict')return Response.json(await run(key,JSON.parse(opts.body)));
-  throw Error('Unknown operation');
+  throw Error('Unknown operation: '+path);
  };
 })();

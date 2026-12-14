@@ -1,77 +1,264 @@
-<!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MedPredict · Symptom explorer</title>
-<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="print.css">
-<script src="inference.js"></script>
-<style>
-#options{max-height:365px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:5px}
-#options label{display:flex;align-items:center;gap:6px;font-size:14px}
-#options input{flex-shrink:0}#options label[hidden]{display:none}
-main section{margin:20px 0}select,input{margin:6px 0}p{margin:10px 0}
-#controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-</style></head><body>
-<main class="wrap">
-<header class="top" style="padding:14px"><a style="color:white" href="index.html">← Dashboard</a><span id="caseId"></span><span id="caseNote"></span><button id="addCase" hidden></button><a style="color:white" id="caseReport" href="index.html#report">Report</a></header>
-<section>
-<h1>Symptom explorer</h1>
-<p>Fictional inputs only. Explore the original 66-condition voting model using selected symptoms. The public demo omits free-text interpretation and clinical triage.</p>
-<div class="safety">The training data contain synthetic cases and overlap with test records. Model weights are not personal probabilities. Do not use this for medical decisions. For emergencies in India call 112 immediately.</div>
-<label>Search 168 symptoms<br><input type="search" id="query" placeholder="Filter e.g. cough"></label>
-<div id="options"></div>
-<p id="chosen"></p>
-<label>Current chest pain, sudden facial droop, arm weakness or speech trouble?<br><select id="urgent"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select></label>
-<div id="controls"><button id="rank">Rank selected symptoms</button><button id="reset" class="link">Clear selection</button></div>
-<p role="status" id="notice"></p><ol id="list"></ol>
-</section></main>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedPredict ML — Symptom Intelligence &amp; Differential Triage</title>
+  <link rel="stylesheet" href="symptoms.css" />
+<link rel="stylesheet" href="dashboard.css"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="print.css"><script src="inference.js"></script><script src="nlp.js"></script></head>
+<body><div class="webnotice">Educational demo · Fictional inputs only. 100% of calculations run locally in your browser. <a href="about.html">Privacy &amp; credits</a></div><header class="site-header" id="casebar">
+  <div class="wrap top">
+    <a class="brand" href="index.html">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#a8f0cd"/>
+        <path d="M4 19H11L15 9L20 27L24 15L27 19H32" fill="none" stroke="#0c3238" stroke-width="2.7" stroke-linejoin="round"/>
+      </svg>
+      MedPredict
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="index.html">← All Tools</a>
+      <a href="symptoms.html" class="active">Symptoms (66)</a>
+      <a id="caseReport" href="index.html#report">Case report</a>
+    </nav>
+    <div class="header-right">
+      <span id="caseNote" role="status" style="font-size:12.5px;color:#fff3c4"></span>
+      <button type="button" id="addCase" class="btn-save-report" hidden>Save to case report</button>
+      <span class="case-chip">Case: <strong id="caseId"></strong></span>
+    </div>
+  </div>
+</header>
+<div class="tool-strip-bar">
+  <nav class="wrap tool-strip" aria-label="Screening modules">
+    <a href="symptoms.html" class="active">Symptoms</a>
+    <span class="group-sep">Clinical</span>
+    <a href="cardiac.html" class="">Heart</a>
+    <a href="diabetes.html" class="">HbA1c</a>
+    <a href="ckd.html" class="">Kidney</a>
+    <a href="anemia.html" class="">Anemia</a>
+    <span class="group-sep">Stages</span>
+    <a href="pediatric.html" class="">Pediatric</a>
+    <a href="maternal.html" class="">Maternal</a>
+    <a href="geriatric.html" class="">Geriatric</a>
+    <span class="group-sep">Signals</span>
+    <a href="ecg.html" class="">ECG</a>
+    <a href="eeg.html" class="">EEG</a>
+    <span class="group-sep">Imaging</span>
+    <a href="xray.html" class="">Chest X-ray</a>
+    <a href="skin.html" class="">Skin</a>
+    <a href="mri.html" class="">Brain MRI</a>
+  </nav>
+</div>
 <script src="cases.js"></script>
-<script>
-const $=id=>document.getElementById(id);
-let version=0,model;
-const items=[];
-function clearResults(){
- version++;CaseLab.clear();$('list').replaceChildren();
- $('chosen').textContent='Selected: '+(items.filter(o=>o.input.checked).map(o=>o.label).join(', ')||'None');
- $('notice').textContent=$('urgent').value==='yes'?'Possible emergency. In India call 112 immediately. Do not wait for a score.':'';
-}
-fetch('symptoms.json').then(r=>r.json()).then(data=>{
- for(const s of data.sort((a,b)=>a.label.localeCompare(b.label))){
-  const label=document.createElement('label'),input=document.createElement('input');
-  input.type='checkbox';input.onchange=clearResults;label.append(input,s.label);
-  $('options').append(label);items.push({...s,input,element:label});
- }
- clearResults();
-});
-$('query').oninput=()=>{for(const o of items)o.element.hidden=!o.label.toLowerCase().includes($('query').value.toLowerCase())};
-$('urgent').onchange=clearResults;
-$('reset').onclick=()=>{for(const o of items){o.input.checked=false;o.element.hidden=false}$('query').value='';clearResults()};
-function ranking(a,selected){
- const x=a.features.map(s=>selected.has(s)?1:0);
- function leaf(t){while(Array.isArray(t))t=t[1+x[t[0]]];return t}
- function soft(v){const max=Math.max(...v),exp=v.map(n=>Math.exp(n-max)),sum=exp.reduce((u,n)=>u+n,0);return exp.map(n=>n/sum)}
- const l=soft(a.coefficients.map((row,i)=>row.reduce((n,c,j)=>n+c*x[j],a.bias[i])));
- const forest=a.labels.map(()=>0),gb=a.labels.map(()=>0);
- for(const tree of a.trees)for(const [j,p] of Object.entries(leaf(tree)))forest[j]+=p/a.trees.length;
- a.boosting.forEach((tree,i)=>gb[i%gb.length]+=leaf(tree));
- const g=soft(gb),[wl,wf,wg]=a.weights;
- return a.labels.map((name,i)=>({name,value:(l[i]*wl+forest[i]*wf+g[i]*wg)/(wl+wf+wg)})).sort((a,b)=>b.value-a.value);
-}
-$('rank').onclick=async()=>{
- clearResults();const token=version;
- if($('urgent').value==='yes')return;
- const chosen=items.filter(o=>o.input.checked);
- if(!chosen.length||!$('urgent').value){$('notice').textContent='Select symptoms and answer the emergency question.';return}
- $('notice').textContent='Loading the research model…';
- try{
-  const a=model??=await readWeights('ranking');
-  if(token!==version)return;
-  const rows=ranking(a,new Set(chosen.map(o=>o.slug))).slice(0,5);
-  $('notice').textContent='Model ranking only. No diagnosis or urgency assessment.';
-  const details=['Selected: '+chosen.map(o=>o.label).join(', ')];
-  for(const row of rows){
-   const li=document.createElement('li');li.textContent=row.name+' · '+(row.value*100).toFixed(1)+'% model weight';
-   $('list').append(li);details.push(li.textContent);
-  }
-  CaseLab.offer({key:'symptoms',status:'research',profile:{},headline:'Symptom ranking',details,when:new Date().toISOString()},false);
- }catch{$('notice').textContent='Unable to load model. Try a current browser and check the network.'}
-};
-</script></body></html>
+  <!-- Shown only when running standalone app.py (auto-hidden when embedded in screening/server.py) -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">+</div>
+        <div>
+          <h1>MedPredict ML</h1>
+          <p class="subtitle">Multi-Category Symptom Intelligence &bull; Day-to-Day, Oncology &amp; Brain/Neurological</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="local-pill">● Local ML Engine</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Unified In-Page Title & Benchmark Action Bar -->
+    <div class="page-head">
+      <div>
+        <span class="eyebrow-tag">66-CONDITION ENSEMBLE &bull; HYBRID NLP + TRIAGE</span>
+        <h2 class="page-title">Symptom Checker &amp; Differential Triage</h2>
+      </div>
+      <div class="page-head-actions">
+        <span id="datasetBadge" class="stat-badge">66 Diseases &bull; 168 Symptoms</span>
+        <button id="toggleBenchmarksBtn" class="btn btn-secondary" type="button">
+          📊 Model Benchmarks
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Model Benchmarks Drawer -->
+    <section id="benchmarksDrawer" class="card benchmarks-drawer hidden" aria-label="Model Benchmarks">
+      <div class="drawer-header">
+        <div>
+          <h3>Model Architecture &amp; Held-Out Validation</h3>
+          <p id="modelSubtitle" class="muted small">Calibrated Soft-Voting Ensemble (Logistic Regression + Random Forest + LightGBM)</p>
+        </div>
+        <button id="closeBenchmarksBtn" class="btn-icon" type="button" aria-label="Close benchmarks">&times;</button>
+      </div>
+      <div id="benchmarksGrid" class="kpi-grid"></div>
+      <div class="benchmarks-split">
+        <div>
+          <h4>Disease Coverage by Category</h4>
+          <div id="categoryCoverageList" class="coverage-list"></div>
+        </div>
+        <div>
+          <h4>Classifier Comparison (Held-Out Test Set)</h4>
+          <div class="table-wrap">
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Full Top-1</th>
+                  <th>Full Top-3</th>
+                  <th>Macro F1</th>
+                  <th>Partial (2–3 Sym) Top-3</th>
+                </tr>
+              </thead>
+              <tbody id="modelComparisonBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- LEFT COLUMN: STREAMLINED SYMPTOM INPUT -->
+      <section class="panel-left">
+        <div class="card">
+          <!-- 1-Click Quick Scenarios -->
+          <div class="presets-block">
+            <div class="label-row">
+              <span class="field-label">⚡ Try a 1-Click Clinical Scenario</span>
+              <span class="hint-text">Auto-runs prediction</span>
+            </div>
+            <div id="presetsContainer" class="presets-row"></div>
+          </div>
+
+          <!-- Natural Language Input (Single-step: Enter or Analyze auto-extracts!) -->
+          <div class="nlp-block">
+            <div class="label-row">
+              <label for="freeTextInput" class="field-label">Describe Symptoms in Plain English</label>
+              <span class="hint-text">Understands synonyms &amp; "no fever" negations</span>
+            </div>
+            <textarea
+              id="freeTextInput"
+              rows="2"
+              placeholder="e.g., Waking up with morning headaches, blurry vision, vomiting, and had a seizure, but no fever..."
+            ></textarea>
+            <div class="nlp-actions">
+              <button id="extractBtn" class="btn btn-secondary btn-sm" type="button">
+                + Detect Chips from Text
+              </button>
+              <span id="nlpFeedback" class="nlp-feedback"></span>
+            </div>
+            <div id="negatedTray" class="negated-tray hidden"></div>
+          </div>
+
+          <!-- Prominent Active Symptoms & Primary Analyze CTA (Above the Fold!) -->
+          <div class="action-tray">
+            <div class="label-row">
+              <span class="field-label">
+                Active Symptoms <span id="selectedCount" class="count-pill">0</span>
+              </span>
+              <div class="tray-controls">
+                <label class="live-toggle" title="Automatically refresh predictions whenever you click symptom pills">
+                  <input type="checkbox" id="liveUpdateToggle" checked />
+                  Live update
+                </label>
+                <button id="clearAllBtn" class="link-btn" type="button">Clear all</button>
+              </div>
+            </div>
+            <div id="selectedChips" class="selected-chips">
+              <span class="empty-chips-hint">Select symptoms below, type above, or pick a scenario.</span>
+            </div>
+            <div class="analyze-bar">
+              <select id="topKSelect" aria-label="Number of differential predictions">
+                <option value="5" selected>Show Top 5</option>
+                <option value="8">Show Top 8</option>
+              </select>
+              <button id="analyzeBtn" class="btn btn-primary" type="button" style="flex:1">
+                Analyze Symptoms →
+              </button>
+            </div>
+          </div>
+
+          <!-- Searchable Body-System Symptom Picker -->
+          <div class="picker-block">
+            <input
+              id="symptomSearch"
+              type="search"
+              class="search-input"
+              placeholder="🔍 Filter 168 symptoms by name or body system (e.g., cough, tremor, lump)..."
+              autocomplete="off"
+            />
+            <div id="systemTabs" class="system-tabs" role="tablist"></div>
+            <div id="symptomGrid" class="symptom-grid" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: RESULTS & TRIAGE -->
+      <section class="panel-right">
+        <!-- Initial Empty State -->
+        <div id="emptyStateCard" class="card empty-state">
+          <div class="empty-badge">Ready for Input</div>
+          <h3>Clinical Differential &amp; Urgency Triage</h3>
+          <p>
+            Click any <strong>⚡ Scenario</strong> on the left, type how you feel in your own words, or tap 2+ symptom pills.
+            The ensemble evaluates <strong>66 conditions</strong> across 5 clinical domains:
+          </p>
+          <div class="domain-pills">
+            <span class="cat-badge cat-day">Day-to-Day &amp; Common (15)</span>
+            <span class="cat-badge cat-onco">Oncology / Cancer (10)</span>
+            <span class="cat-badge cat-neuro">Brain &amp; Neurological (14)</span>
+            <span class="cat-badge cat-inf">Infectious &amp; Tropical (13)</span>
+            <span class="cat-badge cat-chron">Chronic &amp; Organ (14)</span>
+          </div>
+          <p class="muted small">
+            Interactive differential: once results appear, click any <strong>+ Symptom</strong> suggestion on a card to refine the ranking live.
+          </p>
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsContainer" class="results-stack hidden">
+          <!-- Urgency Triage Banner (with inline Save to Case Report when in CaseLab) -->
+          <div id="triageBanner" class="card triage-banner"></div>
+
+          <!-- Serious Condition Watch (Oncology & Brain/Neurological >= 5%) -->
+          <div id="specialistWatchCard" class="card watch-card hidden">
+            <div class="card-header" style="margin-bottom:6px">
+              <h3>Oncology &amp; Neurological Screening Watch</h3>
+              <span class="badge-watch">&ge;5% Differential Check</span>
+            </div>
+            <p class="muted small" style="margin:0">
+              Surfaces Oncology or Brain/Neurological conditions with &ge;5% model weight so serious possibilities are never overlooked.
+            </p>
+            <div id="specialistWatchList" class="watch-list"></div>
+          </div>
+
+          <!-- Top-K Differential Cards -->
+          <div class="differential-section">
+            <div class="section-heading">
+              <h3>Top Differential Predictions</h3>
+              <span class="muted small">Tap <strong>+ Symptom</strong> chips to refine live</span>
+            </div>
+            <div id="predictionsList" class="predictions-list"></div>
+          </div>
+
+          <!-- Category Probability Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Probability Mass by Clinical Category</h3>
+            </div>
+            <div id="categoryBars" class="category-bars"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="disclaimer-footer">
+    <div class="container">
+      <strong>Educational Screening Aid Only:</strong> MedPredict ML uses fictional/synthetic and public research datasets.
+      Rankings are not personal clinical probabilities and cannot diagnose or rule out cancer, stroke, or any illness.
+      For emergencies in India, call <strong>112</strong> immediately.
+    </div>
+  </footer>
+
+  <script src="symptoms-app.js"></script>
+</body>
+</html>

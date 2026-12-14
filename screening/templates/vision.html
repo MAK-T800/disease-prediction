@@ -2,109 +2,272 @@
 {% set chest = name=="xray" %}
 {% set target = "Pneumonia" if chest else "Melanoma or basal cell carcinoma" %}
 <style>
-nav a[href="/{{name}}"]{font-weight:bold;text-decoration-thickness:3px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-figure{margin:0;min-width:0}canvas{width:100%;background:#e3edea;border-radius:12px;display:block}
-figcaption,small{font-size:13px;color:#456763}figcaption{margin:6px 0 14px}
-input[type=checkbox]{display:inline;width:auto;accent-color:#00675f}
-#result{font-size:20px;color:#00675f;font-weight:bold}
-#status{margin:12px 0}button:disabled{opacity:.5;cursor:default}
+.vision-canvases { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+.vision-canvases figure { margin: 0; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+.vision-canvases canvas { width: 100%; aspect-ratio: 1 / 1; background: #102426; border-radius: 8px; display: block; image-rendering: auto; }
+.vision-canvases figcaption { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 8px; }
 </style>
-<h1>{{m.TITLE}}</h1>{{notice}}
-<p>{{"Pediatric chest radiographs only. Compare pneumonia with normal images. Adult films and other conditions are outside this dataset." if chest else "Color dermoscopy only. Compare melanoma or basal cell carcinoma with selected benign lesions. Ordinary camera photos and other cancer types are outside this experiment."}}</p>
-<aside>Do not use this tool to decide whether to seek care. For emergencies in India, call 112 immediately.</aside>
-<main>
-<section>
-<h2>Image source</h2>
-<label>Public test example<select id="example">{% for value,title in m.examples.items() %}<option value="{{value}}">{{title}}</option>{% endfor %}<option value="local" disabled>Local image</option></select></label>
-<label>Or choose a de-identified PNG or JPEG<input type="file" id="file" accept="image/png,image/jpeg"></label>
-<small>Remove identifying marks first. Up to 8 MB. Only the 64 × 64 preview pixels and form settings go to the local server. No image is saved.</small>
-<label id="confirmBox" hidden><input type="checkbox" id="confirm"> I confirm this is a de-identified {{m.modality}} image.</label>
-<hr>
-<label>Current chest pain?<select id="pain"><option value="">Select</option><option value="no">No</option><option value="yes">Yes</option></select></label>
-<label>Sudden facial droop, arm weakness or speech trouble?<select id="stroke"><option value="">Select</option><option value="no">No</option><option value="yes">Yes</option></select></label>
-<button id="run">Calculate research score</button>
-<div role="status" id="status"></div>
-</section>
-<section>
-<h2>Model view</h2>
-<div class="pair">
-<figure><canvas width="64" height="64" id="input"></canvas><figcaption>{{'Center crop' if chest else 'Full frame'}} · 64 × 64</figcaption></figure>
-<figure><canvas width="256" height="256" id="cam"></canvas><figcaption>Positive class activation</figcaption></figure>
+
+<div class="wrap module-page">
+  <div class="module-header">
+    <span class="eyebrow">MEDICAL IMAGING CNN RESEARCH MODEL</span>
+    <h1>{{m.TITLE}}</h1>
+    <p>
+      {{"Pediatric chest radiographs only — compares pneumonia vs. normal radiographs (adult X-rays and other chest conditions are outside this dataset)." if chest else "Color dermoscopy images only — compares melanoma or basal cell carcinoma vs. selected benign lesions (regular smartphone photos are unsupported)."}}
+      <span class="sub">({{notice}})</span>
+    </p>
+  </div>
+
+  <div id="emergencyBanner" class="emergency-alert" role="alert" hidden>
+    Possible medical emergency. In India call <strong>112 immediately</strong> — do not delay emergency care for an image score.
+  </div>
+
+  <main class="module-grid">
+    <!-- LEFT: IMAGE SOURCE & CONTROLS -->
+    <section class="card-panel">
+      <h2>1. Image Source</h2>
+      <p class="sub">Select a held-out test image for instant analysis or inspect a de-identified local file.</p>
+
+      <div class="emergency-check-bar">
+        <label class="emergency-toggle-label">
+          <input type="checkbox" id="emergencyFlag">
+          Acute chest pain, facial droop, arm weakness, or speech trouble right now?
+        </label>
+        <span class="sub" style="font-size:12px">Call 112 if yes</span>
+      </div>
+
+      <label style="margin-bottom:12px">
+        Held-out public test example
+        <select id="example" style="display:block;width:100%;margin-top:6px">
+          {% for value,title in m.examples.items() %}
+          <option value="{{value}}">⚡ {{title}}</option>
+          {% endfor %}
+          <option value="local" disabled>Uploaded local image</option>
+        </select>
+      </label>
+
+      <details style="margin:14px 0;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface-alt)">
+        <summary style="cursor:pointer;font-size:13.5px;font-weight:600;color:var(--accent)">Or upload a de-identified PNG / JPEG</summary>
+        <div style="margin-top:10px">
+          <input type="file" id="file" accept="image/png,image/jpeg" style="width:100%;font-size:13px">
+          <small style="display:block;margin-top:6px">
+            Remove any patient text/overlays first (64×64 up to 16 MP, max 8 MB). Only resized 64×64 pixels are scored; nothing is stored.
+          </small>
+          <label id="confirmBox" hidden style="margin-top:10px;display:flex;align-items:center;gap:8px;font-size:13px">
+            <input type="checkbox" id="confirm">
+            I confirm this is a de-identified {{m.modality}} image.
+          </label>
+        </div>
+      </details>
+
+      <div class="action-row">
+        <button id="run" type="button" style="flex:1">Analyze Image</button>
+      </div>
+      <div role="status" id="status" class="sub" style="margin-top:10px;font-weight:500"></div>
+
+      <details class="eval-details" style="margin-top:18px" open>
+        <summary>Held-Out Test Cohort &amp; Limitations</summary>
+        <div style="margin-top:10px;font-size:13.5px">
+          <p style="font-weight:600">
+            {{report.test}} test images · AUROC {{'%.3f'|format(report.auroc)}} · Sensitivity {{'%.1f'|format(report.sensitivity*100)}}% · Specificity {{'%.1f'|format(report.specificity*100)}}%
+          </p>
+          <div class="limitation-note">
+            Missed {{report.false_negatives}} of {{report.positives}} positive images and flagged {{report.false_positives}} of {{report.test-report.positives}} negative images at experimental cutoff {{'%.3f'|format(report.threshold)}}.
+            {% if not chest %}Grouped by lesion ID. {% endif %}No external Indian clinical validation.
+          </div>
+          <p style="font-size:13px">
+            <a href="/api/{{name}}/model" style="color:var(--accent);font-weight:600">Evaluation JSON</a> ·
+            <a href="https://medmnist.com/" style="color:var(--accent)">MedMNIST</a> · {{'CC BY 4.0' if chest else 'CC BY-NC 4.0'}}
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- RIGHT: MODEL VIEW & ACTIVATION MAP -->
+    <section class="card-panel">
+      <h2>Model view</h2>
+      <div class="vision-canvases">
+        <figure>
+          <canvas width="64" height="64" id="input"></canvas>
+          <figcaption>{{'Center crop' if chest else 'Resized frame'}} · 64 × 64</figcaption>
+        </figure>
+        <figure>
+          <canvas width="256" height="256" id="cam"></canvas>
+          <figcaption>Class Activation Heatmap (Amber)</figcaption>
+        </figure>
+      </div>
+
+      <div id="visualScore" class="visual-result-card" hidden>
+        <div class="score-top">
+          <div>
+            <span class="label">{{target}} Research Score</span>
+            <div class="score-big" id="scoreNum">0.000</div>
+          </div>
+          <span id="statusPill" class="score-status-pill">CNN Estimate</span>
+        </div>
+        <div class="gauge-track">
+          <div id="gaugeFill" class="gauge-fill" style="width:0%"></div>
+          <div class="gauge-cutoff" style="left:{{ (report.threshold * 100)|round(1) }}%" title="Experimental threshold {{'%.3f'|format(report.threshold)}}"></div>
+        </div>
+        <div class="gauge-legend">
+          <span>0.00</span>
+          <span>Experimental cutoff: {{'%.3f'|format(report.threshold)}}</span>
+          <span>1.00</span>
+        </div>
+        <div class="inline-report-bar">
+          <span id="caseNoteInline" class="sub" style="font-weight:600;color:var(--accent)"></span>
+          <button type="button" id="addCaseInline" class="btn-save-report" hidden>Save to case report</button>
+        </div>
+      </div>
+
+      <output id="result" class="sr-output"></output>
+      <small style="display:block;margin-top:8px">
+        Amber highlights regions contributing positively relative to the output bias. Activation maps do not delineate exact clinical lesion borders.
+      </small>
+    </section>
+  </main>
 </div>
-<output id="result"></output>
-<small>Amber shows regions that raise the score relative to the model bias. Each image has its own scale. The map cannot identify a lesion boundary or confirm disease.</small>
-<hr>
-<h2>Test results</h2>
-<p>{{report.test}} images · AUROC {{'%.3f'|format(report.auroc)}}<br>Sensitivity {{'%.1f'|format(report.sensitivity*100)}}% · Specificity {{'%.1f'|format(report.specificity*100)}}%<br>Experimental threshold {{'%.3f'|format(report.threshold)}}</p>
-<aside>Missed {{report.false_negatives}} of {{report.positives}} positive images and flagged {{report.false_positives}} of {{report.test-report.positives}} negative images. {% if not chest %}Separate lesion groups. {% endif %}Patient independence is unverified. No Indian validation.</aside>
-<a href="/api/{{name}}/model">Evaluation details</a> · <a href="https://medmnist.com/">MedMNIST</a> · {{'CC BY 4.0' if chest else 'CC BY-NC 4.0'}}
-</section>
-</main>
+
 <script>
-const $=id=>document.getElementById(id),api='/api/{{name}}/',chest={{chest|tojson}};
-const ctx=$('input').getContext('2d',{willReadFrequently:true}),heat=$('cam').getContext('2d');
-let pixels=null,version=0,sourceId=0;
-function reset(){
- CaseLab.clear();
- version++;heat.clearRect(0,0,256,256);$('result').textContent='';
- const emergency=[$('pain').value,$('stroke').value].includes('yes');
- $('status').textContent=emergency?'Possible emergency. In India call 112 immediately. Do not wait for a score.':'';
- $('run').disabled=emergency||!pixels||(!$('confirmBox').hidden&&!$('confirm').checked);
- return emergency;
+const $ = (id) => document.getElementById(id),
+  api = "/api/{{name}}/",
+  chest = {{chest|tojson}},
+  targetLabel = {{target|tojson}};
+
+const ctx = $("input").getContext("2d", { willReadFrequently: true }),
+  heat = $("cam").getContext("2d");
+let pixels = null, version = 0, sourceId = 0;
+
+function reset() {
+  CaseLab.clear();
+  version++;
+  heat.clearRect(0, 0, 256, 256);
+  $("result").textContent = "";
+  $("visualScore").hidden = true;
+  const emergency = $("emergencyFlag").checked;
+  $("emergencyBanner").hidden = !emergency;
+  $("status").textContent = emergency ? "Possible emergency. Call 112 immediately." : "";
+  $("run").disabled = emergency || !pixels || (!$("confirmBox").hidden && !$("confirm").checked);
+  return emergency;
 }
-async function load(file){
- const id=++sourceId;
- pixels=null;ctx.clearRect(0,0,64,64);$('confirmBox').hidden=!file;$('confirm').checked=false;reset();
- try{
-  if(file&&(file.size>8000000||!['image/jpeg','image/png'].includes(file.type)))throw Error('Choose a PNG or JPEG of up to 8 MB.');
-  const blob=file||await (await fetch(api+'image/'+$('example').value)).blob();
-  const bmp=await createImageBitmap(blob);
-  if(id!==sourceId){bmp.close();return}
-  const w=bmp.width,h=bmp.height,s=Math.min(w,h);
-  if(s<64||w*h>16000000){bmp.close();throw Error('Use an image at least 64 pixels on each side and at most 16 megapixels.')}
-  ctx.imageSmoothingQuality='high';
-  if(chest)ctx.drawImage(bmp,(w-s)/2,(h-s)/2,s,s,0,0,64,64);
-  else ctx.drawImage(bmp,0,0,64,64);
-  bmp.close();
-  const frame=ctx.getImageData(0,0,64,64),d=frame.data,values=[];
-  let color=0;
-  for(let i=0;i<d.length;i+=4){
-   if(d[i+3]!==255)throw Error('Use an opaque image.');
-   color+=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]);
-   if(chest){
-    const gray=Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2]);
-    d[i]=d[i+1]=d[i+2]=gray;values.push(gray);
-   }else values.push(d[i],d[i+1],d[i+2]);
+
+function overlay(map) {
+  heat.clearRect(0, 0, 256, 256);
+  heat.drawImage($("input"), 0, 0, 256, 256);
+  const patch = document.createElement("canvas");
+  patch.width = patch.height = 8;
+  const c = patch.getContext("2d"), peak = Math.max(0, ...map.flat());
+  if (!peak) return;
+  map.forEach((row, y) =>
+    row.forEach((v, x) => {
+      c.fillStyle = "rgba(255,147,0," + (0.82 * Math.max(v, 0)) / peak + ")";
+      c.fillRect(x, y, 1, 1);
+    })
+  );
+  heat.drawImage(patch, 0, 0, 256, 256);
+}
+
+async function runAnalysis() {
+  if (reset() || $("run").disabled) return;
+  const token = version;
+  $("status").textContent = "Analyzing image…";
+  try {
+    const response = await fetch(api + "predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pixels, modality: {{m.modality|tojson}}, chest_pain: false, stroke_signs: false }),
+    });
+    const r = await response.json();
+    if (token !== version) return;
+    $("status").textContent = r.message || "";
+    const isDemo = $("example").value !== "local";
+    CaseLab.offer(r.summary, isDemo);
+
+    if (r.score !== undefined) {
+      $("visualScore").hidden = false;
+      $("scoreNum").innerHTML = r.score.toFixed(3) + ' <small style="font-size:15px;font-weight:500;color:var(--muted)">/ 1.000</small>';
+      const pill = $("statusPill");
+      pill.textContent = r.status === "uncertain" ? "Near Cutoff (Uncertain)" : (isDemo ? "Demo Image" : "Uploaded Image");
+      pill.className = "score-status-pill" + (r.status === "uncertain" ? " uncertain" : "");
+      $("gaugeFill").style.width = Math.min(100, Math.max(1, r.score * 100)).toFixed(1) + "%";
+      $("result").textContent = targetLabel + " score · " + r.score.toFixed(3) + " / 1";
+      overlay(r.activation);
+    }
+  } catch {
+    if (token === version) $("status").textContent = "Score unavailable. Check the server.";
   }
-  if(chest&&color/4096>8)throw Error('Use a grayscale radiograph.');
-  ctx.putImageData(frame,0,0);pixels=values;reset();
- }catch(e){if(id===sourceId){ctx.clearRect(0,0,64,64);if(!reset())$('status').textContent='Unable to load image. '+e.message}}
 }
-function overlay(map){
- heat.drawImage($('input'),0,0,256,256);
- const patch=document.createElement('canvas');patch.width=patch.height=8;
- const c=patch.getContext('2d'),peak=Math.max(0,...map.flat());
- if(!peak)return;
- map.forEach((row,y)=>row.forEach((v,x)=>{
-  c.fillStyle='rgba(255,147,0,'+(.85*Math.max(v,0)/peak)+')';c.fillRect(x,y,1,1);
- }));
- heat.drawImage(patch,0,0,256,256);
+
+async function load(file) {
+  const id = ++sourceId;
+  pixels = null;
+  ctx.clearRect(0, 0, 64, 64);
+  $("confirmBox").hidden = !file;
+  $("confirm").checked = false;
+  reset();
+  try {
+    if (file && (file.size > 8000000 || !["image/jpeg", "image/png"].includes(file.type))) {
+      throw Error("Choose a PNG or JPEG up to 8 MB.");
+    }
+    const blob = file || (await (await fetch(api + "image/" + $("example").value)).blob());
+    const bmp = await createImageBitmap(blob);
+    if (id !== sourceId) {
+      bmp.close();
+      return;
+    }
+    const w = bmp.width, h = bmp.height, s = Math.min(w, h);
+    if (s < 64 || w * h > 16000000) {
+      bmp.close();
+      throw Error("Image must be at least 64×64 px and at most 16 MP.");
+    }
+    ctx.imageSmoothingQuality = "high";
+    if (chest) ctx.drawImage(bmp, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 64, 64);
+    else ctx.drawImage(bmp, 0, 0, 64, 64);
+    bmp.close();
+    const frame = ctx.getImageData(0, 0, 64, 64), d = frame.data, values = [];
+    let color = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] !== 255) throw Error("Use an opaque (non-transparent) image.");
+      color += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+      if (chest) {
+        const gray = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        d[i] = d[i + 1] = d[i + 2] = gray;
+        values.push(gray);
+      } else values.push(d[i], d[i + 1], d[i + 2]);
+    }
+    if (chest && color / 4096 > 8) throw Error("Expected a grayscale chest radiograph.");
+    ctx.putImageData(frame, 0, 0);
+    pixels = values;
+    reset();
+    // Auto-run immediately for public reference examples
+    if (!file && !$("emergencyFlag").checked) runAnalysis();
+  } catch (e) {
+    if (id === sourceId) {
+      ctx.clearRect(0, 0, 64, 64);
+      if (!reset()) $("status").textContent = "Unable to load image: " + e.message;
+    }
+  }
 }
-$('pain').onchange=$('stroke').onchange=$('confirm').onchange=reset;
-$('example').onchange=()=>{$('file').value='';load()};
-$('file').onchange=()=>{const f=$('file').files[0];if(f){$('example').value='local';load(f)}};
-$('run').onclick=async()=>{
- if(reset()||$('run').disabled)return;
- if(!$('pain').value||!$('stroke').value){$('status').textContent='Answer both questions first.';return}
- const token=version;$('status').textContent='Analyzing image…';
- try{
-  const response=await fetch(api+'predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pixels,modality:{{m.modality|tojson}},chest_pain:false,stroke_signs:false})});
-  const r=await response.json();if(token!==version)return;
-  $('status').textContent=r.message;
-  CaseLab.offer(r.summary,$('example').value!=='local');
-  if(r.score!==undefined){$('result').textContent='{{target}} score · '+r.score.toFixed(3)+' / 1';overlay(r.activation)}
- }catch{if(token===version)$('status').textContent='Score unavailable. Check the server.'}
+
+$("emergencyFlag").onchange = () => {
+  if (!reset() && pixels && $("confirmBox").hidden) runAnalysis();
 };
+$("confirm").onchange = () => {
+  if (!reset() && $("confirm").checked && pixels) runAnalysis();
+};
+$("example").onchange = () => {
+  $("file").value = "";
+  load();
+};
+$("file").onchange = () => {
+  const f = $("file").files[0];
+  if (f) {
+    $("example").value = "local";
+    load(f);
+  }
+};
+$("run").onclick = runAnalysis;
 load();
-</script></html>
+</script>
+</body>
+</html>

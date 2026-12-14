@@ -1,120 +1,337 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MedPredict | Research lab</title>
-<style>
-*{box-sizing:border-box}body{margin:0 auto;padding:4vw;max-width:1080px;background:#f1f5f4;color:#163533;font:16px/1.5 system-ui}
-header,b{color:#00675f}header{font-weight:750;letter-spacing:.12em;font-size:13px}
-h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;margin:14px 0 6px}h2{margin:0 0 12px;font-size:21px}
-main,.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-section{border:1px solid #d7e2df;background:white;border-radius:18px;padding:24px}
-label{display:block;font-size:14px;font-weight:600;margin:10px 0}input,select,button{display:block;font:inherit;margin-top:6px;padding:10px;width:100%;border:1px solid #abbdba;border-radius:8px;background:white;color:inherit}
-button{cursor:pointer;background:#00675f;color:white;font-weight:600}button.secondary{background:white;color:#00675f}
-aside{border-left:4px solid #ac431d;background:#fff0e6;padding:14px;margin:18px 0;color:#822e0d}
-output{display:block;white-space:pre-line;font-variant-numeric:tabular-nums}a{color:#00675f}hr{border:0;border-top:1px solid #d7e2df;margin:24px 0}
-@media(max-width:760px){main,.grid{grid-template-columns:1fr}section{padding:16px}}
-</style>
-<style>
-#casebar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:13px 16px;background:#123b40;color:white;border-radius:14px;font:14px/1.35 system-ui;position:sticky;top:0;z-index:1200;box-shadow:0 4px 16px #06262315}
-#casebar a{color:white;text-decoration:none;font-weight:650}
-#casebar a:hover{text-decoration:underline}
-#casebar span{color:#b4ddd9}#casebar .spacer{flex:1}
-#casebar button{font:600 14px system-ui;background:#b4f1ce;border:none;border-radius:8px;padding:8px 13px;color:#123b40;cursor:pointer;margin:0;width:auto}
-#casebar button[hidden]{display:none}#casebar button:disabled{background:#dae8e3}
-#casebar #caseNote{color:#fff4ce;max-width:300px}
-</style>
-<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="print.css"><script src="inference.js"></script></head><body><div class="webnotice">Educational demo · Fictional inputs only. Calculations run in your browser. GitHub hosts the site and receives web requests. <a href="about.html">Privacy and credits</a></div><div id="casebar">
-<a href="index.html">← Dashboard</a><span id="caseId"></span><div class="spacer"></div>
-<span id="caseNote" role="status"></span>
-<button type="button" id="addCase" hidden>Add to report</button>
-<a id="caseReport" href="index.html#report">Report</a>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MedPredict · Chronic kidney disease</title>
+  <link rel="stylesheet" href="dashboard.css">
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="print.css"><script src="inference.js"></script></head>
+<body><div class="webnotice">Educational demo · Fictional inputs only. 100% of calculations run locally in your browser. <a href="about.html">Privacy &amp; credits</a></div>
+<header class="site-header" id="casebar">
+  <div class="wrap top">
+    <a class="brand" href="index.html">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#a8f0cd"/>
+        <path d="M4 19H11L15 9L20 27L24 15L27 19H32" fill="none" stroke="#0c3238" stroke-width="2.7" stroke-linejoin="round"/>
+      </svg>
+      MedPredict
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="index.html">← All Tools</a>
+      <a href="symptoms.html" class="">Symptoms (66)</a>
+      <a id="caseReport" href="index.html#report">Case report</a>
+    </nav>
+    <div class="header-right">
+      <span id="caseNote" role="status" style="font-size:12.5px;color:#fff3c4"></span>
+      <button type="button" id="addCase" class="btn-save-report" hidden>Save to case report</button>
+      <span class="case-chip">Case: <strong id="caseId"></strong></span>
+    </div>
+  </div>
+</header>
+<div class="tool-strip-bar">
+  <nav class="wrap tool-strip" aria-label="Screening modules">
+    <a href="symptoms.html" class="">Symptoms</a>
+    <span class="group-sep">Clinical</span>
+    <a href="cardiac.html" class="">Heart</a>
+    <a href="diabetes.html" class="">HbA1c</a>
+    <a href="ckd.html" class="active">Kidney</a>
+    <a href="anemia.html" class="">Anemia</a>
+    <span class="group-sep">Stages</span>
+    <a href="pediatric.html" class="">Pediatric</a>
+    <a href="maternal.html" class="">Maternal</a>
+    <a href="geriatric.html" class="">Geriatric</a>
+    <span class="group-sep">Signals</span>
+    <a href="ecg.html" class="">ECG</a>
+    <a href="eeg.html" class="">EEG</a>
+    <span class="group-sep">Imaging</span>
+    <a href="xray.html" class="">Chest X-ray</a>
+    <a href="skin.html" class="">Skin</a>
+    <a href="mri.html" class="">Brain MRI</a>
+  </nav>
 </div>
-
 <script src="cases.js"></script>
-<nav style="display:flex;flex-wrap:wrap;gap:18px;margin:18px 0"><a href="symptoms.html">Symptoms</a><a href="cardiac.html">Heart disease</a><a href="diabetes.html">Diabetes screening</a><a href="ckd.html">Kidney disease</a><a href="anemia.html">Anemia</a><a href="ecg.html">ECG</a><a href="eeg.html">EEG</a><a href="xray.html">Chest X-ray</a><a href="skin.html">Skin lesions</a><a href="mri.html">Brain MRI</a></nav>
-<nav style="display:flex;flex-wrap:wrap;gap:16px;border-bottom:1px solid #c5d6d0;padding-bottom:14px;margin-bottom:16px"><b>Life stages</b><a href="pediatric.html">Pediatric</a><a href="maternal.html">Maternal</a><a href="geriatric.html">Geriatric</a></nav>
-<style>nav a[href="ckd.html"]{font-weight:bold;text-decoration-thickness:3px}</style>
-<h1>Chronic kidney disease</h1>Screening aid, not a diagnosis. De-identified research examples only. No clinical use.
 
+<div class="wrap module-page">
+  <div class="module-header">
+    <span class="eyebrow">CLINICAL DATA RESEARCH MODEL</span>
+    <h1>Chronic kidney disease</h1>
+    <p>
+      Explore the CKD label from a Tamil Nadu hospital cohort (ages 19–90). Enter blood urea in mg/dL (distinct from BUN).
+      
+      <span class="sub">(Screening aid, not a diagnosis. De-identified research examples only. No clinical use.)</span>
+    </p>
+  </div>
 
-<p>Explore the CKD label in a Tamil Nadu hospital dataset. Ages 19–90. A single record cannot establish chronicity or stage. Use blood urea in mg/dL only. BUN is a different measurement.</p>
+  <div id="emergencyBanner" class="emergency-alert" role="alert" hidden>
+    Possible medical emergency. In India call <strong>112 immediately</strong> — do not wait for a research score.
+  </div>
 
-<aside>Current chest pain, sudden facial droop, arm weakness or speech trouble? In India call <strong>112 immediately</strong>. These questions cover only two warning patterns.</aside>
-<main><section><h2>Case inputs</h2>
-<form id="caseform" autocomplete="off">
+  <main class="module-grid">
+    <!-- LEFT: INPUT FORM -->
+    <section class="card-panel">
+      <div class="heading" style="margin-bottom:12px">
+        <h2>Case Inputs</h2>
+        <div style="display:flex;gap:6px">
+          <button class="secondary" type="button" id="sample" style="padding:6px 12px;font-size:13px">⚡ Try Demo Example</button>
+          <button class="secondary" type="button" id="resetBtn" style="padding:6px 10px;font-size:13px">Reset</button>
+        </div>
+      </div>
 
-<label>Current chest pain?<select name="chest_pain"><option value="">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <div class="emergency-check-bar">
+        <label class="emergency-toggle-label">
+          <input type="checkbox" id="emergencyFlag">
+          Acute chest pain, facial droop, arm weakness, or speech trouble right now?
+        </label>
+        <span class="sub" style="font-size:12px">Call 112 if yes</span>
+      </div>
 
-<label>Sudden facial droop, arm weakness or speech trouble?<select name="stroke_signs"><option value="">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <form id="caseform" autocomplete="off">
+        <div class="field-grid">
+          
+          <label data-field="age">
+            Age (whole years)
+            
+            <input type="number" name="age" step="any" placeholder="Enter value">
+            
+            <span class="range-hint" id="hint-age"></span>
+          </label>
+          
+          <label data-field="creatinine">
+            Serum creatinine (mg/dL)
+            
+            <input type="number" name="creatinine" step="any" placeholder="Enter value">
+            
+            <span class="range-hint" id="hint-creatinine"></span>
+          </label>
+          
+          <label data-field="urea">
+            Blood urea (mg/dL, not BUN)
+            
+            <input type="number" name="urea" step="any" placeholder="Enter value">
+            
+            <span class="range-hint" id="hint-urea"></span>
+          </label>
+          
+        </div>
+        <div class="action-row">
+          <button type="submit" id="submitBtn" style="flex:1">Calculate CKD dataset label score</button>
+        </div>
+      </form>
+    </section>
 
-<div class="grid">
+    <!-- RIGHT: VISUAL SCORE & VALIDATION -->
+    <section class="card-panel">
+      <h2>Model Output</h2>
+      <div id="visualResult" class="visual-result-card" hidden>
+        <div class="score-top">
+          <div>
+            <span class="label">CKD dataset label score</span>
+            <div class="score-big" id="scoreNumber">0.000 <small style="font-size:15px;font-weight:500;color:var(--muted)">/ 1.000</small></div>
+          </div>
+          <span id="statusPill" class="score-status-pill">Research estimate</span>
+        </div>
 
-<label>Age (whole years)<input type="number" name="age" step="any"></label>
+        <div class="gauge-track" title="Score relative to experimental cutoff">
+          <div id="gaugeFill" class="gauge-fill" style="width:0%"></div>
+          <div id="gaugeCutoff" class="gauge-cutoff" style="left:50%" title="Experimental cutoff"></div>
+        </div>
+        <div class="gauge-legend">
+          <span>0.00</span>
+          <span id="cutoffLabel">Experimental cutoff: 0.500</span>
+          <span>1.00</span>
+        </div>
 
-<label>Serum creatinine (mg/dL)<input type="number" name="creatinine" step="any"></label>
+        <div style="margin-top:14px">
+          <div class="heading">
+            <span class="label" style="color:var(--muted)">Feature Effects (Log-Odds vs. Training Mean)</span>
+            <span class="sub" style="font-size:11.5px">Teal lowers · Coral raises</span>
+          </div>
+          <div id="contribBars" class="contrib-list"></div>
+        </div>
 
-<label>Blood urea (mg/dL, not BUN)<input type="number" name="urea" step="any"></label>
+        <div class="inline-report-bar">
+          <span id="caseNoteInline" class="sub" style="font-weight:600;color:var(--accent)"></span>
+          <button type="button" id="addCaseInline" class="btn-save-report" hidden>Save to case report</button>
+        </div>
+      </div>
+
+      <output id="result" class="sr-output" aria-live="polite">Enter values or click "⚡ Try Demo Example" to see how each feature shifts the CKD dataset label score.</output>
+
+      <details class="eval-details" open>
+        <summary>
+          Internal Cohort Evaluation &amp; Limitations
+          
+        </summary>
+        <div style="margin-top:10px;font-size:13.5px">
+          
+          <p style="font-weight:600;margin-bottom:4px">351 adult records · Five folds grouped by age · Threshold 0.50</p>
+          
+          <div id="stats" class="sub"></div>
+
+          <div class="limitation-note">
+            Missed 10 of 16 positives under age 40 and flagged 16 of 19 negatives aged 65+. Single-site cohort without independent validation.
+            
+            No external Indian clinical validation.
+          </div>
+          <a href="ckd-v1.json" style="font-size:13px;font-weight:600;color:var(--accent)">View raw JSON coefficients &amp; subgroup metrics →</a>
+        </div>
+      </details>
+    </section>
+  </main>
 </div>
-<button>Calculate research score</button></form><button class="secondary" id="sample">Load fictional example</button><button class="secondary" type="button" onclick="location.reload()">Reset to case profile</button>
-</section><section><h2>Model output</h2>
-<output id="result" aria-live="polite">Enter a case to explore how each feature changes the score.</output>
-<hr>
-<h2>Internal evaluation</h2>
-<p>351 adult records · Five folds grouped by age · Threshold 0.50</p>
-<div id="stats"></div>
-<aside>At 0.50 the model missed 10 of 16 positives under 40 and flagged 16 of 19 negative records aged 65+. No independent hospital validation. All 138 controls lacked both hypertension and diabetes. We excluded these history fields from this score. The sample may overstate performance.</aside>
-<a href="ckd-v1.json">View coefficients and subgroup results</a>
-</section></main>
+
 <script>
-const form=document.querySelector('form'), out=document.querySelector('output'), fields={"age": "Age (whole years)", "creatinine": "Serum creatinine (mg/dL)", "urea": "Blood urea (mg/dL, not BUN)"}, sample={"age": 52, "creatinine": 1.1, "urea": 38};
-let version=0,exampleMode=false;
+const form = document.querySelector("#caseform"),
+  out = document.querySelector("#result"),
+  visual = document.querySelector("#visualResult"),
+  emergFlag = document.querySelector("#emergencyFlag"),
+  emergBanner = document.querySelector("#emergencyBanner"),
+  fields = {"age": "Age (whole years)", "creatinine": "Serum creatinine (mg/dL)", "urea": "Blood urea (mg/dL, not BUN)"},
+  sample = {"age": 52, "creatinine": 1.1, "urea": 38},
+  scoreTitle = "CKD dataset label score";
+
+let version = 0, exampleMode = false, cutoff = 0.5;
 CaseLab.fill(form);
-function clearResult(){
- CaseLab.clear();
- version++;
- out.textContent=[form.chest_pain,form.stroke_signs].some(s=>s.value==='yes')?
- 'Possible emergency. In India call 112 immediately. Do not wait for a score.':'Awaiting calculation.';
+
+function clearResult() {
+  CaseLab.clear();
+  version++;
+  visual.hidden = true;
+  const isEmerg = emergFlag.checked;
+  emergBanner.hidden = !isEmerg;
+  document.querySelector("#submitBtn").disabled = isEmerg;
+  out.textContent = isEmerg
+    ? "Possible emergency. In India call 112 immediately. Do not wait for a score."
+    : "Ready to calculate.";
 }
-form.oninput=clearResult;
-document.querySelector('#sample').onclick=()=>{
- if([form.chest_pain,form.stroke_signs].some(s=>s.value==='yes'))return;
- exampleMode=true;
- for(const [key,v] of Object.entries({...sample,chest_pain:'no',stroke_signs:'no'}))form.elements[key].value=v;
- clearResult()
+
+emergFlag.onchange = clearResult;
+form.oninput = () => { exampleMode = false; clearResult(); };
+
+document.querySelector("#resetBtn").onclick = () => {
+  exampleMode = false;
+  emergFlag.checked = false;
+  form.reset();
+  CaseLab.fill(form);
+  clearResult();
 };
-form.onsubmit=async e=>{
- e.preventDefault();clearResult();const ticket=version;
- const data=Object.fromEntries(new FormData(form));
- for(const k in sample)data[k]=data[k]===''?null:Number(data[k]);
- for(const k of ['chest_pain','stroke_signs'])data[k]=data[k]?data[k]==='yes':null;
- try{
- const r=await (await MedAPI('/api/ckd/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})).json();
- if(ticket!==version)return;
- out.textContent=r.message;
- if(r.score!==undefined){
-  CaseLab.offer(r.summary,exampleMode);
- out.textContent+='\n\nUCI label score  '+r.score.toFixed(3)+' / 1\nThis estimates the recorded label. It cannot establish personal risk or exclude disease.\n\nLog-odds at training means  '+r.baseline.toFixed(3);
- for(const [k,v] of Object.entries(r.contributions))out.textContent+='\n'+fields[k]+'  '+(v>=0?'+':'')+v.toFixed(3);
- out.textContent+='\nPositive values raise the score. Associations do not establish causes.';
- }
- }catch{if(ticket===version)out.textContent='Score unavailable. Check this browser.'}
+
+async function submitScore() {
+  clearResult();
+  if (emergFlag.checked) return;
+  const ticket = version;
+  const data = Object.fromEntries(new FormData(form));
+  for (const k in sample) data[k] = data[k] === "" ? null : Number(data[k]);
+  data.chest_pain = false;
+  data.stroke_signs = false;
+
+  out.textContent = "Calculating...";
+  try {
+    const r = await (await MedAPI("/api/ckd/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    })).json();
+    if (ticket !== version) return;
+
+    if (r.score === undefined) {
+      out.textContent = r.message || "Check input values and eligibility ranges.";
+      return;
+    }
+
+    CaseLab.offer(r.summary, exampleMode);
+
+    // Render visual gauge & diverging contribution bars
+    visual.hidden = false;
+    document.querySelector("#scoreNumber").innerHTML =
+      r.score.toFixed(3) + ' <small style="font-size:15px;font-weight:500;color:var(--muted)">/ 1.000</small>';
+    const pill = document.querySelector("#statusPill");
+    pill.textContent = r.status === "uncertain" ? "Near Cutoff (Uncertain)" : (exampleMode ? "Demo Estimate" : "Research Estimate");
+    pill.className = "score-status-pill" + (r.status === "uncertain" ? " uncertain" : "");
+
+    const cut = r.threshold ?? cutoff;
+    document.querySelector("#gaugeFill").style.width = Math.min(100, Math.max(1, r.score * 100)).toFixed(1) + "%";
+    document.querySelector("#gaugeCutoff").style.left = Math.min(99, Math.max(1, cut * 100)).toFixed(1) + "%";
+    document.querySelector("#cutoffLabel").textContent = "Experimental cutoff: " + cut.toFixed(3);
+
+    const entries = Object.entries(r.contributions || {}).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const maxAbs = Math.max(0.25, ...entries.map(([, v]) => Math.abs(v)));
+    const barsEl = document.querySelector("#contribBars");
+    barsEl.innerHTML = "";
+    for (const [k, v] of entries) {
+      const pct = Math.min(50, (Math.abs(v) / maxAbs) * 48);
+      const row = document.createElement("div");
+      row.className = "contrib-row";
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = fields[k] || k;
+      const barWrap = document.createElement("div");
+      barWrap.className = "contrib-bar-wrap";
+      barWrap.innerHTML = `<div class="contrib-center"></div><div class="${v >= 0 ? "contrib-fill-pos" : "contrib-fill-neg"}" style="width:${pct.toFixed(1)}%"></div>`;
+      const valSpan = document.createElement("span");
+      valSpan.className = "contrib-val";
+      valSpan.style.color = v >= 0 ? "#c05621" : "var(--accent)";
+      valSpan.textContent = (v >= 0 ? "+" : "") + v.toFixed(3);
+      row.append(labelSpan, barWrap, valSpan);
+      barsEl.append(row);
+    }
+
+    out.textContent = r.message + " (Baseline log-odds: " + r.baseline.toFixed(3) + ". Associations do not establish causation.)";
+  } catch {
+    if (ticket === version) out.textContent = "Score unavailable. Check this browser.";
+  }
+}
+
+document.querySelector("#sample").onclick = () => {
+  emergFlag.checked = false;
+  for (const [key, v] of Object.entries(sample)) {
+    if (form.elements[key]) form.elements[key].value = v;
+  }
+  exampleMode = true;
+  submitScore();
 };
-MedAPI('/api/ckd/model').then(r=>r.json()).then(a=>{
- const m=a.report.overall;
- document.querySelector('#stats').textContent='AUROC '+m.auroc.toFixed(3)+' · Sensitivity '+(100*m.sensitivity).toFixed(1)+'% · Specificity '+(100*m.specificity).toFixed(1)+'%';
- if(a.report.evaluation){
- document.querySelector('#population').textContent=a.report.evaluation+' · '+m.n+' records · Experimental cutoff '+a.report.threshold.toFixed(4);
- }
- const c=a.report.comparison;
- if(a.report.without_cbc){
- const note=document.createElement('p');
- note.textContent='At the experimental cutoff of '+a.report.threshold.toFixed(4)+', '+(100*m.ppv).toFixed(1)+'% of flagged cases had low hemoglobin after weighting. AUROC without blood counts was '+a.report.without_cbc.auroc.toFixed(3)+' and without dietary iron was '+a.report.without_iron.auroc.toFixed(3)+'.';
- document.querySelector('#stats').append(note);
- }
- if(a.report.history_only){
- const note=document.createElement('p');
- note.textContent='AUROC comparison with age in every model. History alone '+a.report.history_only.auroc.toFixed(3)+', labs alone '+m.auroc.toFixed(3)+', both '+a.report.with_history.auroc.toFixed(3)+'.';
- document.querySelector('#stats').append(note);
- }
- if(c)document.querySelector('#stats').textContent+=' at 0.50. At '+c.threshold.toFixed(3)+', sensitivity was '+(100*c.sensitivity).toFixed(1)+'% and specificity was '+(100*c.specificity).toFixed(1)+'%.';
+
+form.onsubmit = (e) => {
+  e.preventDefault();
+  submitScore();
+};
+
+MedAPI("/api/ckd/model").then((r) => r.json()).then((a) => {
+  if (a.report && a.report.threshold !== undefined) cutoff = a.report.threshold;
+  if (Array.isArray(a.fields) && Array.isArray(a.low) && Array.isArray(a.high)) {
+    a.fields.forEach((f, idx) => {
+      const hintEl = document.getElementById("hint-" + f);
+      if (hintEl && !["sex", "hypertension", "diabetes", "pregnant", "diagnosed"].includes(f)) {
+        hintEl.textContent = `Training range: ${a.low[idx]} – ${a.high[idx]}`;
+      }
+    });
+  }
+  const m = a.report.overall;
+  document.querySelector("#stats").textContent =
+    "AUROC " + m.auroc.toFixed(3) + " · Sensitivity " + (100 * m.sensitivity).toFixed(1) + "% · Specificity " + (100 * m.specificity).toFixed(1) + "%";
+  if (a.report.evaluation && document.querySelector("#population")) {
+    document.querySelector("#population").textContent =
+      a.report.evaluation + " · " + m.n + " records · Experimental cutoff " + a.report.threshold.toFixed(4);
+  }
+  const c = a.report.comparison;
+  if (c) {
+    document.querySelector("#stats").textContent +=
+      " at 0.50 (at " + c.threshold.toFixed(3) + ": sensitivity " + (100 * c.sensitivity).toFixed(1) + "%, specificity " + (100 * c.specificity).toFixed(1) + "%).";
+  }
+  if (a.report.without_cbc) {
+    const note = document.createElement("p");
+    note.style.marginTop = "6px";
+    note.textContent =
+      "Weighted PPV at cutoff: " + (100 * m.ppv).toFixed(1) + "%. AUROC without CBC: " + a.report.without_cbc.auroc.toFixed(3) + "; without dietary iron: " + a.report.without_iron.auroc.toFixed(3) + ".";
+    document.querySelector("#stats").append(note);
+  }
+  if (a.report.history_only) {
+    const note = document.createElement("p");
+    note.style.marginTop = "6px";
+    note.textContent =
+      "AUROC comparison — History alone: " + a.report.history_only.auroc.toFixed(3) + ", Labs alone: " + m.auroc.toFixed(3) + ", Combined: " + a.report.with_history.auroc.toFixed(3) + ".";
+    document.querySelector("#stats").append(note);
+  }
 });
-</script></html>
+</script>
+</body>
+</html>

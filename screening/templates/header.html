@@ -1,19 +1,10 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MedPredict | Research lab</title>
-<style>
-*{box-sizing:border-box}body{margin:0 auto;padding:4vw;max-width:1080px;background:#f1f5f4;color:#163533;font:16px/1.5 system-ui}
-header,b{color:#00675f}header{font-weight:750;letter-spacing:.12em;font-size:13px}
-h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;margin:14px 0 6px}h2{margin:0 0 12px;font-size:21px}
-main,.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-section{border:1px solid #d7e2df;background:white;border-radius:18px;padding:24px}
-label{display:block;font-size:14px;font-weight:600;margin:10px 0}input,select,button{display:block;font:inherit;margin-top:6px;padding:10px;width:100%;border:1px solid #abbdba;border-radius:8px;background:white;color:inherit}
-button{cursor:pointer;background:#00675f;color:white;font-weight:600}button.secondary{background:white;color:#00675f}
-aside{border-left:4px solid #ac431d;background:#fff0e6;padding:14px;margin:18px 0;color:#822e0d}
-output{display:block;white-space:pre-line;font-variant-numeric:tabular-nums}a{color:#00675f}hr{border:0;border-top:1px solid #d7e2df;margin:24px 0}
-@media(max-width:760px){main,.grid{grid-template-columns:1fr}section{padding:16px}}
-</style>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MedPredict · {{ m.TITLE if m is defined else 'Research module' }}</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
 {% include 'casebar.html' %}
-<nav style="display:flex;flex-wrap:wrap;gap:18px;margin:18px 0"><a href="/symptoms">Symptoms</a><a href="/cardiac">Heart disease</a><a href="/diabetes">Diabetes screening</a><a href="/ckd">Kidney disease</a><a href="/anemia">Anemia</a><a href="/ecg">ECG</a><a href="/eeg">EEG</a><a href="/xray">Chest X-ray</a><a href="/skin">Skin lesions</a><a href="/mri">Brain MRI</a></nav>
-<nav style="display:flex;flex-wrap:wrap;gap:16px;border-bottom:1px solid #c5d6d0;padding-bottom:14px;margin-bottom:16px"><b>Life stages</b><a href="/pediatric">Pediatric</a><a href="/maternal">Maternal</a><a href="/geriatric">Geriatric</a></nav>
-<style>nav a[href="/{{name}}"]{font-weight:bold;text-decoration-thickness:3px}</style>

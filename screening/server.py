@@ -38,7 +38,7 @@ def dashboard():
 def symptoms():
     html=(PROJECT/"templates"/"index.html").read_text(encoding="utf8")
     html="\n".join(line for line in html.splitlines() if "fonts.google" not in line and "fonts.gstatic" not in line)
-    html=html.replace("/static/","/original/").replace("<body>","<body>{% include 'casebar.html' %}")
+    html=html.replace("/static/","/original/").replace("</head>",'<link rel="stylesheet" href="/static/dashboard.css"></head>').replace("<body>","<body>{% include 'casebar.html' %}")
     return render_template_string(html,name="symptoms")
 
 
