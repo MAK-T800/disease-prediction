@@ -1,0 +1,103 @@
+{% include 'header.html' %}
+<h1>{{m.TITLE}}</h1>{{notice}}
+{% if m.description is defined %}<p>{{m.description}}</p>{% endif %}
+{% if name=="diabetes" %}<p>Explore whether HbA1c was at least 5.7% at the exam. Ages 20–79 only. This score cannot diagnose diabetes or predict future onset.</p>{% endif %}
+{% if name=="ckd" %}<p>Explore the CKD label in a Tamil Nadu hospital dataset. Ages 19–90. A single record cannot establish chronicity or stage. Use blood urea in mg/dL only. BUN is a different measurement.</p>{% endif %}
+{% if name=="anemia" %}<p>Explore low hemoglobin at the same exam in nonpregnant adults aged 20–44. Use food and drink intake only, excluding supplements. This model cannot identify iron deficiency. If measured hemoglobin is available, use the actual result for clinical review.</p>{% endif %}
+<aside>Current chest pain, sudden facial droop, arm weakness or speech trouble? In India call <strong>112 immediately</strong>. These questions cover only two warning patterns.</aside>
+<main><section><h2>Case inputs</h2>
+<form id="caseform" autocomplete="off">
+{% for key,title in [('chest_pain','Current chest pain?'),('stroke_signs','Sudden facial droop, arm weakness or speech trouble?')] %}
+<label>{{title}}<select name="{{key}}"><option value="">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+{% endfor %}
+<div class="grid">
+{% for key,title in (gates.items()|list + m.FIELDS.items()|list) %}
+<label>{{title}}{% if key=='sex' %}<select name="sex"><option value="">Unknown</option><option value="0">Female</option><option value="1">Male</option></select>
+{% elif key in gates or key in ("hypertension","diabetes") %}<select name="{{key}}"><option value="">Unknown</option><option value="0">No</option><option value="1">Yes</option></select>
+{% else %}<input type="number" name="{{key}}" step="any">{% endif %}</label>
+{% endfor %}</div>
+<button>Calculate research score</button></form><button class="secondary" id="sample">Load fictional example</button><button class="secondary" type="button" onclick="location.reload()">Reset to case profile</button>
+</section><section><h2>Model output</h2>
+<output id="result" aria-live="polite">Enter a case to explore how each feature changes the score.</output>
+<hr>{% if m.description is defined %}
+<h2>Research evaluation</h2>
+<p id="population"></p><div id="stats"></div>
+<aside>{% if name=="maternal" %}The model missed 37 of 66 high-risk labels. Five input profiles had conflicting labels. A low score cannot establish safety in pregnancy.
+{% elif name=="pediatric" %}Only 37 test records had low hemoglobin. After survey weighting, only 9.2% of flags were true positives.
+{% else %}About 40% of reported walking difficulties were missed after survey weighting. The survey excludes people aged 80+ from this analysis.{% endif %}
+No Indian validation. Other life stages are outside this study.</aside>
+{% elif name=="diabetes" %}
+<h2>US survey evaluation</h2>
+<p>NHANES 2015–16 → 2017–18 · 3,291 cases</p>
+<div id="stats"></div>
+<aside>At 0.50 the model missed about three quarters of elevated results. Neither threshold is validated for clinical use or for India. A low score cannot rule out elevated HbA1c.</aside>
+{% elif name=="anemia" %}
+<h2>US survey evaluation</h2>
+<p>NHANES 2015–16 → 2017–18 · 1,630 records</p>
+<div id="stats"></div>
+<aside>Most flags were false alarms. Weighted sensitivity was 96.9% for women and 51.1% for men. Only 10 male records had low hemoglobin. No Indian validation.</aside>
+{% elif name=="ckd" %}
+<h2>Internal evaluation</h2>
+<p>351 adult records · Five folds grouped by age · Threshold 0.50</p>
+<div id="stats"></div>
+<aside>At 0.50 the model missed 10 of 16 positives under 40 and flagged 16 of 19 negative records aged 65+. No independent hospital validation. All 138 controls lacked both hypertension and diabetes. We excluded these history fields from this score. The sample may overstate performance.</aside>
+{% else %}<h2>Cross-site evaluation</h2>
+<p>UCI Cleveland → Hungary · 262 eligible records</p>
+<div id="stats"></div>
+<aside>At 0.50 the model found only 1 of 12 female positives and 54 of 86 male positives. Only three records were age 65+. No Indian validation.</aside>
+{% endif %}<a href="/api/{{name}}/model">View coefficients and subgroup results</a>
+</section></main>
+<script>
+const form=document.querySelector('form'), out=document.querySelector('output'), fields={{m.FIELDS|tojson}}, sample={{sample|tojson}};
+let version=0,exampleMode=false;
+CaseLab.fill(form);
+function clearResult(){
+ CaseLab.clear();
+ version++;
+ out.textContent=[form.chest_pain,form.stroke_signs].some(s=>s.value==='yes')?
+ 'Possible emergency. In India call 112 immediately. Do not wait for a score.':'Awaiting calculation.';
+}
+form.oninput=clearResult;
+document.querySelector('#sample').onclick=()=>{
+ if([form.chest_pain,form.stroke_signs].some(s=>s.value==='yes'))return;
+ exampleMode=true;
+ for(const [key,v] of Object.entries({...sample,chest_pain:'no',stroke_signs:'no'}))form.elements[key].value=v;
+ clearResult()
+};
+form.onsubmit=async e=>{
+ e.preventDefault();clearResult();const ticket=version;
+ const data=Object.fromEntries(new FormData(form));
+ for(const k in sample)data[k]=data[k]===''?null:Number(data[k]);
+ for(const k of ['chest_pain','stroke_signs'])data[k]=data[k]?data[k]==='yes':null;
+ try{
+ const r=await (await fetch('/api/{{name}}/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})).json();
+ if(ticket!==version)return;
+ out.textContent=r.message;
+ if(r.score!==undefined){
+  CaseLab.offer(r.summary,exampleMode);
+ out.textContent+='\n\n{{ "HbA1c ≥ 5.7% score" if name=="diabetes" else "Low hemoglobin score" if name=="anemia" else "Recorded high-risk label score" if name=="maternal" else "Low hemoglobin score" if name=="pediatric" else "Walking difficulty score" if name=="geriatric" else "UCI label score" }}  '+r.score.toFixed(3)+' / 1\nThis estimates the recorded label. It cannot establish personal risk or exclude disease.\n\nLog-odds at training means  '+r.baseline.toFixed(3);
+ for(const [k,v] of Object.entries(r.contributions))out.textContent+='\n'+fields[k]+'  '+(v>=0?'+':'')+v.toFixed(3);
+ out.textContent+='\nPositive values raise the score. Associations do not establish causes.';
+ }
+ }catch{if(ticket===version)out.textContent='Score unavailable. Check the local server.'}
+};
+fetch('/api/{{name}}/model').then(r=>r.json()).then(a=>{
+ const m=a.report.overall;
+ document.querySelector('#stats').textContent='AUROC '+m.auroc.toFixed(3)+' · Sensitivity '+(100*m.sensitivity).toFixed(1)+'% · Specificity '+(100*m.specificity).toFixed(1)+'%';
+ if(a.report.evaluation){
+ document.querySelector('#population').textContent=a.report.evaluation+' · '+m.n+' records · Experimental cutoff '+a.report.threshold.toFixed(4);
+ }
+ const c=a.report.comparison;
+ if(a.report.without_cbc){
+ const note=document.createElement('p');
+ note.textContent='At the experimental cutoff of '+a.report.threshold.toFixed(4)+', '+(100*m.ppv).toFixed(1)+'% of flagged cases had low hemoglobin after weighting. AUROC without blood counts was '+a.report.without_cbc.auroc.toFixed(3)+' and without dietary iron was '+a.report.without_iron.auroc.toFixed(3)+'.';
+ document.querySelector('#stats').append(note);
+ }
+ if(a.report.history_only){
+ const note=document.createElement('p');
+ note.textContent='AUROC comparison with age in every model. History alone '+a.report.history_only.auroc.toFixed(3)+', labs alone '+m.auroc.toFixed(3)+', both '+a.report.with_history.auroc.toFixed(3)+'.';
+ document.querySelector('#stats').append(note);
+ }
+ if(c)document.querySelector('#stats').textContent+=' at 0.50. At '+c.threshold.toFixed(3)+', sensitivity was '+(100*c.sensitivity).toFixed(1)+'% and specificity was '+(100*c.specificity).toFixed(1)+'%.';
+});
+</script></html>

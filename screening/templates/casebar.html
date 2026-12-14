@@ -1,0 +1,17 @@
+<style>
+#casebar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:13px 16px;background:#123b40;color:white;border-radius:14px;font:14px/1.35 system-ui;position:sticky;top:0;z-index:1200;box-shadow:0 4px 16px #06262315}
+#casebar a{color:white;text-decoration:none;font-weight:650}
+#casebar a:hover{text-decoration:underline}
+#casebar span{color:#b4ddd9}#casebar .spacer{flex:1}
+#casebar button{font:600 14px system-ui;background:#b4f1ce;border:none;border-radius:8px;padding:8px 13px;color:#123b40;cursor:pointer;margin:0;width:auto}
+#casebar button[hidden]{display:none}#casebar button:disabled{background:#dae8e3}
+#casebar #caseNote{color:#fff4ce;max-width:300px}
+</style>
+<div id="casebar">
+<a href="/">← Dashboard</a><span id="caseId"></span><div class="spacer"></div>
+<span id="caseNote" role="status"></span>
+<button type="button" id="addCase" hidden>Add to report</button>
+<a id="caseReport" href="/#report">Report</a>
+</div>
+{% if name=='symptoms' %}<div style="padding:12px 5%;background:#fff1dd;color:#793b15;font:15px system-ui">Research only. Use fictional or de-identified symptoms. Synthetic training and test records overlap. Rankings cannot establish a diagnosis. In an emergency in India, call 112 immediately.</div>{% endif %}
+<script src="/static/cases.js"></script>

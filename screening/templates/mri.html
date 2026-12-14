@@ -1,0 +1,118 @@
+{% include 'header.html' %}
+<style>
+#views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0}
+figure{margin:0}canvas{display:block;width:100%;background:#142526;border-radius:10px}
+figcaption{font-size:14px;margin:6px 0;font-weight:600}
+small{color:#436562}input[type=checkbox]{width:auto;display:inline}
+button:disabled{opacity:.55;cursor:default}#status{margin-top:12px}
+#numbers{color:#00675f;font-weight:650}#download{display:inline-block;margin-top:10px}
+#download[hidden]{display:none}
+@media(max-width:650px){ #views{grid-template-columns:1fr 1fr;gap:10px}#views figure:first-child{grid-column:1/-1}}
+</style>
+<h1>Brain MRI · FLAIR segmentation</h1>
+{{notice}}
+<p>Explore a single axial slice from a lower-grade glioma study. The model estimates whether a marked FLAIR abnormality appears on this slice. It cannot tell whether a person has a tumor or establish a tumor boundary or grade.</p>
+<aside>Do not delay medical care for an analysis. For an emergency in India, call 112 immediately.</aside>
+<section>
+<div class="grid">
+<label>Held-out study example<select id="sample">
+<option value="2">Mid-sized reference region</option>
+<option value="1">Large reference region</option>
+<option value="0">Empty reference mask</option>
+<option disabled value="custom">Local image</option></select></label>
+<label>Or select a de-identified slice<input type="file" id="file" accept="image/png,image/jpeg"></label>
+</div>
+<small>Use a square, skull-stripped axial FLAIR grayscale PNG or JPEG with no identifiers. Minimum 80 × 80, maximum 4096 × 4096 and 8 MB. Only resized pixels and form settings are sent to localhost. No DICOM, volumes or other sequences.</small>
+<label id="confirmBox" hidden><input type="checkbox" id="confirm"> I confirm this is a de-identified, skull-stripped axial FLAIR slice.</label>
+<div id="views">
+<figure><canvas id="input" width="80" height="80"></canvas><figcaption>Input · 80 × 80</figcaption></figure>
+<figure><canvas id="pred" width="80" height="80"></canvas><figcaption>Model mask · Amber</figcaption></figure>
+<figure><canvas id="ref" width="80" height="80"></canvas><figcaption id="legend">Manual mask · Teal</figcaption></figure>
+</div>
+<div class="grid">
+<label>Current chest pain?<select id="pain"><option value="">Select</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+<label>Sudden facial droop, arm weakness or speech trouble?<select id="stroke"><option value="">Select</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+</div>
+<button id="run" disabled>Analyze and segment slice</button>
+<div role="status" id="status"></div><div id="numbers"></div>
+<a id="download" hidden download="flair-research-mask.png">Download binary mask · PNG</a>
+</section>
+<section style="margin-top:18px"><h2>Held-out evaluation</h2>
+<p>{{report.accepted.n}} of {{report.slices[2]}} slices passed contrast checks from {{report.subjects[2]}} people · Mean Dice overlap on positive slices {{'%.3f'|format(report.accepted.mean_dice)}} · Slice AUROC {{'%.3f'|format(report.accepted.auroc)}}</p>
+<p>Sensitivity {{'%.1f'|format(100*report.accepted.sensitivity)}}% · Specificity {{'%.1f'|format(100*report.accepted.specificity)}}% at a slice score of {{'%.3f'|format(report.threshold)}}.</p>
+<aside>Missed {{report.missed}} of {{report.positives}} marked slices. The model drew pixels on {{report.accepted.empty_false_masks}} of {{report.accepted.n-report.accepted.positives}} empty reference slices. A slice without a mark may still come from a person with glioma.</aside>
+<small>The slice score averages the 16 strongest pixel scores. The binary mask uses a separate 0.50 pixel threshold. Dice measures overlap, with 1 indicating a perfect match. Neither output measures physical volume. No external Indian validation.</small>
+<p><a href="/api/mri/model">Evaluation details</a> · <a href="https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation">Buda · TCGA-LGG</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p>
+</section>
+<script>
+const $=id=>document.getElementById(id),ctx=id=>$(id).getContext('2d',{willReadFrequently:true});
+let pixels=null,reference=null,revision=0,job=0;
+function clear(){
+ CaseLab.clear();
+ revision++;ctx('pred').clearRect(0,0,80,80);$('download').hidden=true;$('download').removeAttribute('href');$('numbers').textContent='';
+ const emergency=[$('pain').value,$('stroke').value].includes('yes');
+ $('run').disabled=emergency||!pixels||(!$('confirmBox').hidden&&!$('confirm').checked);
+ $('status').textContent=emergency?'Possible emergency. In India call 112 immediately. Do not wait for a score.':'';
+ return emergency;
+}
+function paint(id,mask,color){
+ const c=ctx(id);c.drawImage($('input'),0,0);c.fillStyle=color;
+ mask.forEach((v,i)=>{if(v)c.fillRect(i%80,Math.floor(i/80),1,1)});
+}
+async function decode(blob){
+ if(!['image/png','image/jpeg'].includes(blob.type)||blob.size>8000000)throw Error('Choose PNG or JPEG up to 8 MB.');
+ const bitmap=await createImageBitmap(blob);
+ if(bitmap.width!==bitmap.height||bitmap.width<80||bitmap.width>4096){bitmap.close();throw Error('Check image dimensions.')}
+ const c=document.createElement('canvas');c.width=c.height=80;
+ const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bitmap,0,0,80,80);bitmap.close();
+ const frame=g.getImageData(0,0,80,80),d=frame.data,values=[];
+ for(let i=0;i<d.length;i+=4){
+  if(d[i+3]!==255||Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>3)throw Error('Use an opaque grayscale image.');
+  values.push(d[i+1]);
+ }
+ return {frame,values};
+}
+async function load(file){
+ const ticket=++job;
+ reference=null;pixels=null;$('confirmBox').hidden=!file;$('confirm').checked=false;clear();
+ for(const id of ['input','ref'])ctx(id).clearRect(0,0,80,80);
+ $('legend').textContent=file?'No manual mask available':'Manual mask · Teal';
+ try{
+  const index=$('sample').value;
+  const example=async key=>decode(await (await fetch('/api/'+key+'/image/'+index)).blob());
+  const [image,manual]=file?[await decode(file),null]:await Promise.all([example('mri'),example('mri-ref')]);
+  if(ticket!==job)return;
+  pixels=image.values;ctx('input').putImageData(image.frame,0,0);
+  if(manual){reference=manual.values.map(v=>Number(v>127));paint('ref',reference,'rgba(0,215,184,.65)')}
+  clear();
+ }catch(e){if(ticket===job&&!clear())$('status').textContent='Unable to load slice. '+e.message}
+}
+$('sample').onchange=()=>{$('file').value='';load()};
+$('file').onchange=()=>{const f=$('file').files[0];if(f){$('sample').value='custom';load(f)}};
+$('pain').onchange=$('stroke').onchange=$('confirm').onchange=clear;
+$('run').onclick=async()=>{
+ if(clear()||$('run').disabled)return;
+ if(!$('pain').value||!$('stroke').value){$('status').textContent='Answer both questions first.';return}
+ const ticket=revision;$('status').textContent='Analyzing…';
+ try{
+  const res=await fetch('/api/mri/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pixels,modality:'axial-flair',chest_pain:false,stroke_signs:false})});
+  const r=await res.json();if(ticket!==revision)return;
+  $('status').textContent=r.message;
+  if(!r.mask)return;
+  CaseLab.offer(r.summary,$('sample').value!=='custom');
+  paint('pred',r.mask,'rgba(255,168,25,.7)');
+  let detail='Slice score '+r.score.toFixed(3)+' / 1 · '+r.area+' marked pixels';
+  if(reference){
+   const n=reference.reduce((a,v)=>a+v,0),overlap=reference.reduce((a,v,i)=>a+v*r.mask[i],0);
+   detail+=n?' · Dice '+(2*overlap/(r.area+n)).toFixed(3):' · Empty manual mask';
+  }
+  $('numbers').textContent=detail;
+  const c=document.createElement('canvas');c.width=c.height=80;
+  const g=c.getContext('2d'),d=g.createImageData(80,80);
+  r.mask.forEach((v,i)=>d.data.set([255*v,255*v,255*v,255],i*4));g.putImageData(d,0,0);
+  $('download').href=c.toDataURL('image/png');$('download').hidden=false;
+ }catch{if(ticket===revision)$('status').textContent='Analysis unavailable. Check the local server.'}
+};
+load();
+</script></html>
+

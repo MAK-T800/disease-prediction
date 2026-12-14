@@ -1,0 +1,35 @@
+{
+  "split": "MedMNIST image split",
+  "train": 4690,
+  "validation": 516,
+  "test": 621,
+  "positives": 387,
+  "duplicate_exclusions": [
+    18,
+    8,
+    3
+  ],
+  "best_epoch": 8,
+  "validation_auc": 0.9951200544376397,
+  "threshold": 0.7226961851119995,
+  "auroc": 0.943627288588529,
+  "average_precision": 0.9591054173436815,
+  "sensitivity": 0.9715762273901809,
+  "specificity": 0.6965811965811965,
+  "false_negatives": 11,
+  "false_positives": 71,
+  "brier": 0.12539438903331757,
+  "mean_score": 0.7633945345878601,
+  "source": "pneumoniamnist",
+  "md5": "8f4eceb4ccffa70c672198ea285246c6",
+  "by_label": {
+    "0": {
+      "n": 234,
+      "flagged": 71
+    },
+    "1": {
+      "n": 387,
+      "flagged": 376
+    }
+  }
+}

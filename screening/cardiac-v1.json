@@ -1,0 +1,104 @@
+{
+  "fields": [
+    "age",
+    "sex",
+    "bp",
+    "chol"
+  ],
+  "low": [
+    29.0,
+    0.0,
+    94.0,
+    126.0
+  ],
+  "high": [
+    77.0,
+    1.0,
+    200.0,
+    564.0
+  ],
+  "center": [
+    54.43894389438944,
+    0.6798679867986799,
+    131.68976897689768,
+    246.69306930693068
+  ],
+  "weights": [
+    0.05450134305909835,
+    1.6360928607214908,
+    0.013896566728396984,
+    0.004446912017483208
+  ],
+  "intercept": -0.22172260470264085,
+  "report": {
+    "train_raw": 303,
+    "train_used": 303,
+    "hungary_raw": 294,
+    "complete": 270,
+    "matching_training_vectors": 3,
+    "outside_after_overlap": 5,
+    "threshold": 0.5,
+    "overall": {
+      "n": 262,
+      "positives": 98,
+      "auroc": 0.711112493777999,
+      "average_precision": 0.5909449848295796,
+      "sensitivity": 0.5612244897959183,
+      "specificity": 0.7378048780487805,
+      "brier": 0.20597899331035371,
+      "mean_score": 0.409083419895813,
+      "prevalence": 0.37404580152671757
+    },
+    "groups": {
+      "under_50": {
+        "n": 141,
+        "positives": 49,
+        "auroc": 0.7078527062999113,
+        "average_precision": 0.5685318727759229,
+        "sensitivity": 0.2857142857142857,
+        "specificity": 0.9021739130434783,
+        "brier": 0.20049402015246248,
+        "mean_score": 0.3317629199603652,
+        "prevalence": 0.3475177304964539
+      },
+      "50_64": {
+        "n": 118,
+        "positives": 46,
+        "auroc": 0.7143719806763285,
+        "average_precision": 0.602395544812047,
+        "sensitivity": 0.8260869565217391,
+        "specificity": 0.5277777777777778,
+        "brier": 0.2164327248754529,
+        "mean_score": 0.49220959083321936,
+        "prevalence": 0.3898305084745763
+      },
+      "65_plus": {
+        "n": 3,
+        "positives": 3
+      },
+      "female": {
+        "n": 73,
+        "positives": 12,
+        "auroc": 0.6871584699453552,
+        "average_precision": 0.3488714336151708,
+        "sensitivity": 0.08333333333333333,
+        "specificity": 1.0,
+        "brier": 0.12836648755398217,
+        "mean_score": 0.17009260327212367,
+        "prevalence": 0.1643835616438356
+      },
+      "male": {
+        "n": 189,
+        "positives": 86,
+        "auroc": 0.6373899300067736,
+        "average_precision": 0.6109874929923453,
+        "sensitivity": 0.627906976744186,
+        "specificity": 0.5825242718446602,
+        "brier": 0.23595631034852904,
+        "mean_score": 0.501392042189619,
+        "prevalence": 0.455026455026455
+      }
+    }
+  },
+  "source_sha256": "b17cd273da9ce1caa4710fce80227ea454d4dbf9fcbc8e6a9121672751563adc"
+}

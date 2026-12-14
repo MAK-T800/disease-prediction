@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedPredict · Research dashboard</title>
+<link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#acf3ce"/><path d="M4 19H11L15 9L20 27L24 15L27 19H32" fill="none" stroke="#103f44" stroke-width="2.7" stroke-linejoin="round"/></svg>MedPredict</div>
+<nav><a href="#dashboard">Dashboard</a><a href="#report">Case report <span id="count"></span></a></nav>
+<span class="local">● &nbsp; Local research lab</span>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><div class="eyebrow">SCREENING RESEARCH</div><h1 id="title">Case dashboard</h1></div>
+<div class="controls"><select id="switch" aria-label="Active case"></select><button id="newCase">+ New case</button></div></div>
+<div class="safety"><b>Screening aid, not a diagnosis.</b> Use de-identified or fictional data only. For emergencies in India call 112 immediately.</div>
+<div id="emergency" role="alert" hidden></div>
+<div class="columns">
+<aside>
+<section>
+<h2>Case profile</h2>
+<p class="sub">Changes stay in this tab. Leave unknowns blank.</p>
+<form id="profile" autocomplete="off">
+<div class="pair">
+<label>Age in years<input id="age" type="number" min="0" max="120" step="1" placeholder="Unknown"></label>
+<label>Recorded sex<select id="sex"><option value="">Unknown</option><option value="0">Female</option><option value="1">Male</option></select></label>
+<label>Pregnant<select id="pregnant"><option value="">Unknown</option><option value="0">No</option><option value="1">Yes</option></select></label>
+<label>Known diabetes<select id="diagnosed"><option value="">Unknown</option><option value="0">No</option><option value="1">Yes</option></select></label>
+</div>
+<fieldset><legend>Available inputs</legend>
+{% for k,title in tags.items() %}<label class="tag"><input type="checkbox" name="available" value="{{k}}">{{title}}</label>{% endfor %}
+</fieldset>
+<button class="save" type="submit">Save profile</button>
+<div id="feedback" role="status"></div>
+</form>
+<button class="link" id="delete">Delete this case</button>
+</section>
+</aside>
+<article id="dashboard">
+<div class="heading"><h2>Suggested tools</h2><span class="sub" id="nSuggested"></span></div>
+<p class="sub">Based on the saved profile and available inputs. These suggestions match research tasks, not clinical need.</p>
+<div id="suggestions"></div>
+<div class="heading library"><h2>All tools <small>13</small></h2>
+<input id="search" type="search" aria-label="Search tools" placeholder="Search tools"></div>
+<div class="filters" id="filters">{% for group in ["All","Symptoms","Clinical data","Life stages","Signals","Imaging"] %}<button>{{group}}</button>{% endfor %}</div>
+<div id="cards">{% for key,meta in catalogue.items() %}<a class="tile" href="/{{key}}">{{meta[0]}}</a>{% endfor %}</div>
+</article>
+<article id="report" hidden>
+<div class="heading"><h2>Saved results</h2><button id="pdf">Download PDF ↓</button></div>
+<p class="sub">Each score belongs to its own model. Scores cannot be added or compared across tools.</p>
+<div role="status" id="pdfStatus"></div>
+<div id="entries"></div>
+</article>
+</div>
+<footer>MedPredict &nbsp; / &nbsp; Research use only &nbsp; · &nbsp; Export before closing this tab. PDFs remain on your device.</footer>
+</main>
+<script>const catalogue={{catalogue|tojson}},tags={{tags|tojson}};</script>
+<script src="/static/cases.js"></script>
+<script src="/static/dashboard.js"></script>
+</body></html>

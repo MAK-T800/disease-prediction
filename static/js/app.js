@@ -51,6 +51,8 @@ async function initApp() {
   bindEvents();
 }
 
+let demoPreset = false;
+let symptomVersion = 0;
 function renderPresets() {
   const container = document.getElementById("presetsContainer");
   container.innerHTML = "";
@@ -60,6 +62,7 @@ function renderPresets() {
     btn.className = "preset-btn";
     btn.textContent = preset.title;
     btn.addEventListener("click", () => {
+      demoPreset = true;
       state.selectedSlugs = new Set(preset.symptoms.filter((s) => state.slugToItem.has(s)));
       document.getElementById("freeTextInput").value = preset.text || "";
       document.getElementById("nlpFeedback").textContent = "Loaded clinical preset";
@@ -133,6 +136,8 @@ function toggleSymptom(slug) {
 }
 
 function renderSelectedChips() {
+  symptomVersion++;
+  window.CaseLab?.clear();
   const tray = document.getElementById("selectedChips");
   const countEl = document.getElementById("selectedCount");
   countEl.textContent = String(state.selectedSlugs.size);
@@ -192,6 +197,8 @@ async function extractFromText() {
 }
 
 async function runPrediction() {
+  const ticket = ++symptomVersion;
+  window.CaseLab?.clear();
   const analyzeBtn = document.getElementById("analyzeBtn");
   const text = document.getElementById("freeTextInput").value.trim();
   const topK = Number(document.getElementById("topKSelect").value || 5);
@@ -211,6 +218,7 @@ async function runPrediction() {
     });
     const data = await resp.json();
 
+    if (ticket !== symptomVersion) return;
     if (!data.ok) {
       document.getElementById("nlpFeedback").textContent = data.error || "Please provide at least one symptom.";
       return;
@@ -230,6 +238,7 @@ async function runPrediction() {
     }
 
     renderResults(data);
+    window.CaseLab?.offer(data.summary, demoPreset);
   } finally {
     analyzeBtn.disabled = false;
     analyzeBtn.textContent = "Analyze Symptoms";
@@ -437,6 +446,7 @@ function renderBenchmarks(info) {
 }
 
 function bindEvents() {
+  document.getElementById("freeTextInput").addEventListener("input",()=>{symptomVersion++;window.CaseLab?.clear();});
   document.getElementById("symptomSearch").addEventListener("input", (e) => {
     state.searchQuery = e.target.value;
     renderSymptomGrid();
@@ -446,6 +456,7 @@ function bindEvents() {
   document.getElementById("analyzeBtn").addEventListener("click", runPrediction);
 
   document.getElementById("clearAllBtn").addEventListener("click", () => {
+    demoPreset=false;
     state.selectedSlugs.clear();
     document.getElementById("freeTextInput").value = "";
     document.getElementById("nlpFeedback").textContent = "";
