@@ -1,0 +1,12 @@
+.webnotice{font:14px/1.45 system-ui;text-align:center;color:#144241;background:#d7efe9;padding:10px 12px;margin-bottom:10px;border-radius:6px}
+.webnotice a{color:#00564d}
+#printProfile{display:none}
+@media print{
+ @page{margin:16mm;size:A4}
+ body{background:white!important;font-size:11pt}
+ header,.webnotice,aside,.intro,.controls,button,footer,#pdfStatus,#dashboard{display:none!important}
+ .wrap,.columns{display:block!important;width:100%!important}
+ #printProfile{display:block;font-weight:700;margin:18px 0}
+ #report:before{content:'MedPredict / Research only';display:block;font-size:16pt;font-weight:bold}
+ .entry{break-inside:avoid;padding:14px!important}
+}

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedPredict | Research lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vw;max-width:1080px;background:#f1f5f4;color:#163533;font:16px/1.5 system-ui}
+header,b{color:#00675f}header{font-weight:750;letter-spacing:.12em;font-size:13px}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;margin:14px 0 6px}h2{margin:0 0 12px;font-size:21px}
+main,.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section{border:1px solid #d7e2df;background:white;border-radius:18px;padding:24px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0}input,select,button{display:block;font:inherit;margin-top:6px;padding:10px;width:100%;border:1px solid #abbdba;border-radius:8px;background:white;color:inherit}
+button{cursor:pointer;background:#00675f;color:white;font-weight:600}button.secondary{background:white;color:#00675f}
+aside{border-left:4px solid #ac431d;background:#fff0e6;padding:14px;margin:18px 0;color:#822e0d}
+output{display:block;white-space:pre-line;font-variant-numeric:tabular-nums}a{color:#00675f}hr{border:0;border-top:1px solid #d7e2df;margin:24px 0}
+@media(max-width:760px){main,.grid{grid-template-columns:1fr}section{padding:16px}}
+</style>
+<style>
+#casebar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:13px 16px;background:#123b40;color:white;border-radius:14px;font:14px/1.35 system-ui;position:sticky;top:0;z-index:1200;box-shadow:0 4px 16px #06262315}
+#casebar a{color:white;text-decoration:none;font-weight:650}
+#casebar a:hover{text-decoration:underline}
+#casebar span{color:#b4ddd9}#casebar .spacer{flex:1}
+#casebar button{font:600 14px system-ui;background:#b4f1ce;border:none;border-radius:8px;padding:8px 13px;color:#123b40;cursor:pointer;margin:0;width:auto}
+#casebar button[hidden]{display:none}#casebar button:disabled{background:#dae8e3}
+#casebar #caseNote{color:#fff4ce;max-width:300px}
+</style>
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="print.css"><script src="inference.js"></script></head><body><div class="webnotice">Educational demo · Fictional inputs only. Calculations run in your browser. GitHub hosts the site and receives web requests. <a href="about.html">Privacy and credits</a></div><div id="casebar">
+<a href="index.html">← Dashboard</a><span id="caseId"></span><div class="spacer"></div>
+<span id="caseNote" role="status"></span>
+<button type="button" id="addCase" hidden>Add to report</button>
+<a id="caseReport" href="index.html#report">Report</a>
+</div>
+
+<script src="cases.js"></script>
+<nav style="display:flex;flex-wrap:wrap;gap:18px;margin:18px 0"><a href="symptoms.html">Symptoms</a><a href="cardiac.html">Heart disease</a><a href="diabetes.html">Diabetes screening</a><a href="ckd.html">Kidney disease</a><a href="anemia.html">Anemia</a><a href="ecg.html">ECG</a><a href="eeg.html">EEG</a><a href="xray.html">Chest X-ray</a><a href="skin.html">Skin lesions</a><a href="mri.html">Brain MRI</a></nav>
+<nav style="display:flex;flex-wrap:wrap;gap:16px;border-bottom:1px solid #c5d6d0;padding-bottom:14px;margin-bottom:16px"><b>Life stages</b><a href="pediatric.html">Pediatric</a><a href="maternal.html">Maternal</a><a href="geriatric.html">Geriatric</a></nav>
+<style>nav a[href="geriatric.html"]{font-weight:bold;text-decoration-thickness:3px}</style>
+<h1>Older adults · Walking difficulty</h1>Screening aid, not a diagnosis. De-identified research examples only. No clinical use.
+<p>Ages 65–79. Estimate self-reported difficulty walking a quarter mile at the survey visit. Ask the person directly when possible. This does not predict falls or diagnose frailty.</p>
+
+
+
+<aside>Current chest pain, sudden facial droop, arm weakness or speech trouble? In India call <strong>112 immediately</strong>. These questions cover only two warning patterns.</aside>
+<main><section><h2>Case inputs</h2>
+<form id="caseform" autocomplete="off">
+
+<label>Current chest pain?<select name="chest_pain"><option value="">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+
+<label>Sudden facial droop, arm weakness or speech trouble?<select name="stroke_signs"><option value="">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+
+<div class="grid">
+
+<label>Age (whole years)<input type="number" name="age" step="any"></label>
+
+<label>Recorded sex<select name="sex"><option value="">Unknown</option><option value="0">Female</option><option value="1">Male</option></select>
+</label>
+
+<label>BMI (kg/m²)<input type="number" name="bmi" step="any"></label>
+
+<label>Ever told you have high BP?<select name="hypertension"><option value="">Unknown</option><option value="0">No</option><option value="1">Yes</option></select>
+</label>
+
+<label>Diagnosed diabetes?<select name="diabetes"><option value="">Unknown</option><option value="0">No</option><option value="1">Yes</option></select>
+</label>
+</div>
+<button>Calculate research score</button></form><button class="secondary" id="sample">Load fictional example</button><button class="secondary" type="button" onclick="location.reload()">Reset to case profile</button>
+</section><section><h2>Model output</h2>
+<output id="result" aria-live="polite">Enter a case to explore how each feature changes the score.</output>
+<hr>
+<h2>Research evaluation</h2>
+<p id="population"></p><div id="stats"></div>
+<aside>About 40% of reported walking difficulties were missed after survey weighting. The survey excludes people aged 80+ from this analysis.
+No Indian validation. Other life stages are outside this study.</aside>
+<a href="geriatric-v1.json">View coefficients and subgroup results</a>
+</section></main>
+<script>
+const form=document.querySelector('form'), out=document.querySelector('output'), fields={"age": "Age (whole years)", "bmi": "BMI (kg/m\u00b2)", "diabetes": "Diagnosed diabetes?", "hypertension": "Ever told you have high BP?", "sex": "Recorded sex"}, sample={"age": 72, "bmi": 27, "diabetes": 0, "hypertension": 1, "sex": 1};
+let version=0,exampleMode=false;
+CaseLab.fill(form);
+function clearResult(){
+ CaseLab.clear();
+ version++;
+ out.textContent=[form.chest_pain,form.stroke_signs].some(s=>s.value==='yes')?
+ 'Possible emergency. In India call 112 immediately. Do not wait for a score.':'Awaiting calculation.';
+}
+form.oninput=clearResult;
+document.querySelector('#sample').onclick=()=>{
+ if([form.chest_pain,form.stroke_signs].some(s=>s.value==='yes'))return;
+ exampleMode=true;
+ for(const [key,v] of Object.entries({...sample,chest_pain:'no',stroke_signs:'no'}))form.elements[key].value=v;
+ clearResult()
+};
+form.onsubmit=async e=>{
+ e.preventDefault();clearResult();const ticket=version;
+ const data=Object.fromEntries(new FormData(form));
+ for(const k in sample)data[k]=data[k]===''?null:Number(data[k]);
+ for(const k of ['chest_pain','stroke_signs'])data[k]=data[k]?data[k]==='yes':null;
+ try{
+ const r=await (await MedAPI('/api/geriatric/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})).json();
+ if(ticket!==version)return;
+ out.textContent=r.message;
+ if(r.score!==undefined){
+  CaseLab.offer(r.summary,exampleMode);
+ out.textContent+='\n\nWalking difficulty score  '+r.score.toFixed(3)+' / 1\nThis estimates the recorded label. It cannot establish personal risk or exclude disease.\n\nLog-odds at training means  '+r.baseline.toFixed(3);
+ for(const [k,v] of Object.entries(r.contributions))out.textContent+='\n'+fields[k]+'  '+(v>=0?'+':'')+v.toFixed(3);
+ out.textContent+='\nPositive values raise the score. Associations do not establish causes.';
+ }
+ }catch{if(ticket===version)out.textContent='Score unavailable. Check this browser.'}
+};
+MedAPI('/api/geriatric/model').then(r=>r.json()).then(a=>{
+ const m=a.report.overall;
+ document.querySelector('#stats').textContent='AUROC '+m.auroc.toFixed(3)+' · Sensitivity '+(100*m.sensitivity).toFixed(1)+'% · Specificity '+(100*m.specificity).toFixed(1)+'%';
+ if(a.report.evaluation){
+ document.querySelector('#population').textContent=a.report.evaluation+' · '+m.n+' records · Experimental cutoff '+a.report.threshold.toFixed(4);
+ }
+ const c=a.report.comparison;
+ if(a.report.without_cbc){
+ const note=document.createElement('p');
+ note.textContent='At the experimental cutoff of '+a.report.threshold.toFixed(4)+', '+(100*m.ppv).toFixed(1)+'% of flagged cases had low hemoglobin after weighting. AUROC without blood counts was '+a.report.without_cbc.auroc.toFixed(3)+' and without dietary iron was '+a.report.without_iron.auroc.toFixed(3)+'.';
+ document.querySelector('#stats').append(note);
+ }
+ if(a.report.history_only){
+ const note=document.createElement('p');
+ note.textContent='AUROC comparison with age in every model. History alone '+a.report.history_only.auroc.toFixed(3)+', labs alone '+m.auroc.toFixed(3)+', both '+a.report.with_history.auroc.toFixed(3)+'.';
+ document.querySelector('#stats').append(note);
+ }
+ if(c)document.querySelector('#stats').textContent+=' at 0.50. At '+c.threshold.toFixed(3)+', sensitivity was '+(100*c.sensitivity).toFixed(1)+'% and specificity was '+(100*c.specificity).toFixed(1)+'%.';
+});
+</script></html>

@@ -1,0 +1,51 @@
+{
+  "split": "corrected lesion groups",
+  "train": 7940,
+  "validation": 554,
+  "test": 1192,
+  "positives": 114,
+  "duplicate_exclusions": [
+    2,
+    0,
+    0
+  ],
+  "best_epoch": 11,
+  "validation_auc": 0.9453654188948307,
+  "threshold": 0.20065027475357056,
+  "auroc": 0.9230543892198028,
+  "average_precision": 0.4627016484662821,
+  "sensitivity": 0.8947368421052632,
+  "specificity": 0.8153988868274582,
+  "false_negatives": 12,
+  "false_positives": 199,
+  "brier": 0.061942581087350845,
+  "mean_score": 0.1153569296002388,
+  "source": "dermamnist",
+  "md5": "b70a2f5635c6199aeaa28c31d7202e1f",
+  "by_label": {
+    "1": {
+      "n": 44,
+      "flagged": 39
+    },
+    "2": {
+      "n": 105,
+      "flagged": 59
+    },
+    "3": {
+      "n": 8,
+      "flagged": 0
+    },
+    "4": {
+      "n": 70,
+      "flagged": 63
+    },
+    "5": {
+      "n": 948,
+      "flagged": 132
+    },
+    "6": {
+      "n": 17,
+      "flagged": 8
+    }
+  }
+}

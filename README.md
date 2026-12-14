@@ -1,5 +1,9 @@
 # MedPredict ML — Multi-Category Disease Prediction & Clinical Triage
 
+**[Open the free MedPredict research demo](https://mak-t800.github.io/disease-prediction/)** | [Local Flask setup and study details](screening/README.md) | [Web build notes](pages_src/README.md)
+
+Use fictional inputs only. The public site processes cases in the browser and is intended for noncommercial education. No diagnosis, clinical care or live monitoring. The browser version supports the symptom picker, twelve research models and Print / Save PDF. Free-text extraction, automated symptom triage and server-generated PDFs remain in the local app.
+
 An end-to-end Machine Learning pipeline and interactive Flask web application that predicts diseases from symptoms across **66 clinical conditions** and **168 unified symptoms**, spanning:
 
 - **Day-to-Day & Common (15 conditions):** Common Cold, Influenza (Seasonal Flu), Allergy, Acute Sinusitis, Acute Bronchitis, GERD, Gastroenteritis, UTI, Iron Deficiency Anemia, Anxiety/Panic Disorder, Acne, Fungal Infection, Peptic Ulcer Disease, Hemorrhoids, Drug Reaction.

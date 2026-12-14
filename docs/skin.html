@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedPredict | Research lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vw;max-width:1080px;background:#f1f5f4;color:#163533;font:16px/1.5 system-ui}
+header,b{color:#00675f}header{font-weight:750;letter-spacing:.12em;font-size:13px}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;margin:14px 0 6px}h2{margin:0 0 12px;font-size:21px}
+main,.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section{border:1px solid #d7e2df;background:white;border-radius:18px;padding:24px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0}input,select,button{display:block;font:inherit;margin-top:6px;padding:10px;width:100%;border:1px solid #abbdba;border-radius:8px;background:white;color:inherit}
+button{cursor:pointer;background:#00675f;color:white;font-weight:600}button.secondary{background:white;color:#00675f}
+aside{border-left:4px solid #ac431d;background:#fff0e6;padding:14px;margin:18px 0;color:#822e0d}
+output{display:block;white-space:pre-line;font-variant-numeric:tabular-nums}a{color:#00675f}hr{border:0;border-top:1px solid #d7e2df;margin:24px 0}
+@media(max-width:760px){main,.grid{grid-template-columns:1fr}section{padding:16px}}
+</style>
+<style>
+#casebar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:13px 16px;background:#123b40;color:white;border-radius:14px;font:14px/1.35 system-ui;position:sticky;top:0;z-index:1200;box-shadow:0 4px 16px #06262315}
+#casebar a{color:white;text-decoration:none;font-weight:650}
+#casebar a:hover{text-decoration:underline}
+#casebar span{color:#b4ddd9}#casebar .spacer{flex:1}
+#casebar button{font:600 14px system-ui;background:#b4f1ce;border:none;border-radius:8px;padding:8px 13px;color:#123b40;cursor:pointer;margin:0;width:auto}
+#casebar button[hidden]{display:none}#casebar button:disabled{background:#dae8e3}
+#casebar #caseNote{color:#fff4ce;max-width:300px}
+</style>
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="print.css"><script src="inference.js"></script></head><body><div class="webnotice">Educational demo · Fictional inputs only. Calculations run in your browser. GitHub hosts the site and receives web requests. <a href="about.html">Privacy and credits</a></div><div id="casebar">
+<a href="index.html">← Dashboard</a><span id="caseId"></span><div class="spacer"></div>
+<span id="caseNote" role="status"></span>
+<button type="button" id="addCase" hidden>Add to report</button>
+<a id="caseReport" href="index.html#report">Report</a>
+</div>
+
+<script src="cases.js"></script>
+<nav style="display:flex;flex-wrap:wrap;gap:18px;margin:18px 0"><a href="symptoms.html">Symptoms</a><a href="cardiac.html">Heart disease</a><a href="diabetes.html">Diabetes screening</a><a href="ckd.html">Kidney disease</a><a href="anemia.html">Anemia</a><a href="ecg.html">ECG</a><a href="eeg.html">EEG</a><a href="xray.html">Chest X-ray</a><a href="skin.html">Skin lesions</a><a href="mri.html">Brain MRI</a></nav>
+<nav style="display:flex;flex-wrap:wrap;gap:16px;border-bottom:1px solid #c5d6d0;padding-bottom:14px;margin-bottom:16px"><b>Life stages</b><a href="pediatric.html">Pediatric</a><a href="maternal.html">Maternal</a><a href="geriatric.html">Geriatric</a></nav>
+<style>nav a[href="skin.html"]{font-weight:bold;text-decoration-thickness:3px}</style>
+
+
+<style>
+nav a[href="skin.html"]{font-weight:bold;text-decoration-thickness:3px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;min-width:0}canvas{width:100%;background:#e3edea;border-radius:12px;display:block}
+figcaption,small{font-size:13px;color:#456763}figcaption{margin:6px 0 14px}
+input[type=checkbox]{display:inline;width:auto;accent-color:#00675f}
+#result{font-size:20px;color:#00675f;font-weight:bold}
+#status{margin:12px 0}button:disabled{opacity:.5;cursor:default}
+</style>
+<h1>Skin lesion classification</h1>Screening aid, not a diagnosis. De-identified research examples only. No clinical use.
+<p>Color dermoscopy only. Compare melanoma or basal cell carcinoma with selected benign lesions. Ordinary camera photos and other cancer types are outside this experiment.</p>
+<aside>Do not use this tool to decide whether to seek care. For emergencies in India, call 112 immediately.</aside>
+<main>
+<section>
+<h2>Image source</h2>
+<label>Public test example<select id="example"><option value="5">Melanocytic nevus</option><option value="4">Melanoma</option><option value="1">Basal cell carcinoma</option><option value="local" disabled>Local image</option></select></label>
+<label>Or choose a de-identified PNG or JPEG<input type="file" id="file" accept="image/png,image/jpeg"></label>
+<small>Remove identifying marks first. Up to 8 MB. Only the 64 × 64 preview pixels and form settings go to this browser. No image is saved.</small>
+<label id="confirmBox" hidden><input type="checkbox" id="confirm"> I confirm this is a de-identified color dermoscopy image.</label>
+<hr>
+<label>Current chest pain?<select id="pain"><option value="">Select</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+<label>Sudden facial droop, arm weakness or speech trouble?<select id="stroke"><option value="">Select</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+<button id="run">Calculate research score</button>
+<div role="status" id="status"></div>
+</section>
+<section>
+<h2>Model view</h2>
+<div class="pair">
+<figure><canvas width="64" height="64" id="input"></canvas><figcaption>Full frame · 64 × 64</figcaption></figure>
+<figure><canvas width="256" height="256" id="cam"></canvas><figcaption>Positive class activation</figcaption></figure>
+</div>
+<output id="result"></output>
+<small>Amber shows regions that raise the score relative to the model bias. Each image has its own scale. The map cannot identify a lesion boundary or confirm disease.</small>
+<hr>
+<h2>Test results</h2>
+<p>1192 images · AUROC 0.923<br>Sensitivity 89.5% · Specificity 81.5%<br>Experimental threshold 0.201</p>
+<aside>Missed 12 of 114 positive images and flagged 199 of 1078 negative images. Separate lesion groups. Patient independence is unverified. No Indian validation.</aside>
+<a href="skin-v1.json">Evaluation details</a> · <a href="https://medmnist.com/">MedMNIST</a> · CC BY-NC 4.0
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),api='/api/skin/',chest=false;
+const ctx=$('input').getContext('2d',{willReadFrequently:true}),heat=$('cam').getContext('2d');
+let pixels=null,version=0,sourceId=0;
+function reset(){
+ CaseLab.clear();
+ version++;heat.clearRect(0,0,256,256);$('result').textContent='';
+ const emergency=[$('pain').value,$('stroke').value].includes('yes');
+ $('status').textContent=emergency?'Possible emergency. In India call 112 immediately. Do not wait for a score.':'';
+ $('run').disabled=emergency||!pixels||(!$('confirmBox').hidden&&!$('confirm').checked);
+ return emergency;
+}
+async function load(file){
+ const id=++sourceId;
+ pixels=null;ctx.clearRect(0,0,64,64);$('confirmBox').hidden=!file;$('confirm').checked=false;reset();
+ try{
+  if(file&&(file.size>8000000||!['image/jpeg','image/png'].includes(file.type)))throw Error('Choose a PNG or JPEG of up to 8 MB.');
+  const blob=file||await (await MedAPI(api+'image/'+$('example').value)).blob();
+  const bmp=await createImageBitmap(blob);
+  if(id!==sourceId){bmp.close();return}
+  const w=bmp.width,h=bmp.height,s=Math.min(w,h);
+  if(s<64||w*h>16000000){bmp.close();throw Error('Use an image at least 64 pixels on each side and at most 16 megapixels.')}
+  ctx.imageSmoothingQuality='high';
+  if(chest)ctx.drawImage(bmp,(w-s)/2,(h-s)/2,s,s,0,0,64,64);
+  else ctx.drawImage(bmp,0,0,64,64);
+  bmp.close();
+  const frame=ctx.getImageData(0,0,64,64),d=frame.data,values=[];
+  let color=0;
+  for(let i=0;i<d.length;i+=4){
+   if(d[i+3]!==255)throw Error('Use an opaque image.');
+   color+=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]);
+   if(chest){
+    const gray=Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2]);
+    d[i]=d[i+1]=d[i+2]=gray;values.push(gray);
+   }else values.push(d[i],d[i+1],d[i+2]);
+  }
+  if(chest&&color/4096>8)throw Error('Use a grayscale radiograph.');
+  ctx.putImageData(frame,0,0);pixels=values;reset();
+ }catch(e){if(id===sourceId){ctx.clearRect(0,0,64,64);if(!reset())$('status').textContent='Unable to load image. '+e.message}}
+}
+function overlay(map){
+ heat.drawImage($('input'),0,0,256,256);
+ const patch=document.createElement('canvas');patch.width=patch.height=8;
+ const c=patch.getContext('2d'),peak=Math.max(0,...map.flat());
+ if(!peak)return;
+ map.forEach((row,y)=>row.forEach((v,x)=>{
+  c.fillStyle='rgba(255,147,0,'+(.85*Math.max(v,0)/peak)+')';c.fillRect(x,y,1,1);
+ }));
+ heat.drawImage(patch,0,0,256,256);
+}
+$('pain').onchange=$('stroke').onchange=$('confirm').onchange=reset;
+$('example').onchange=()=>{$('file').value='';load()};
+$('file').onchange=()=>{const f=$('file').files[0];if(f){$('example').value='local';load(f)}};
+$('run').onclick=async()=>{
+ if(reset()||$('run').disabled)return;
+ if(!$('pain').value||!$('stroke').value){$('status').textContent='Answer both questions first.';return}
+ const token=version;$('status').textContent='Analyzing image…';
+ try{
+  const response=await MedAPI(api+'predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pixels,modality:"color dermoscopy",chest_pain:false,stroke_signs:false})});
+  const r=await response.json();if(token!==version)return;
+  $('status').textContent=r.message;
+  CaseLab.offer(r.summary,$('example').value!=='local');
+  if(r.score!==undefined){$('result').textContent='Melanoma or basal cell carcinoma score · '+r.score.toFixed(3)+' / 1';overlay(r.activation)}
+ }catch{if(token===version)$('status').textContent='Score unavailable. Check the server.'}
+};
+load();
+</script></html>

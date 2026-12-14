@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedPredict | Research lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vw;max-width:1080px;background:#f1f5f4;color:#163533;font:16px/1.5 system-ui}
+header,b{color:#00675f}header{font-weight:750;letter-spacing:.12em;font-size:13px}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;margin:14px 0 6px}h2{margin:0 0 12px;font-size:21px}
+main,.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section{border:1px solid #d7e2df;background:white;border-radius:18px;padding:24px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0}input,select,button{display:block;font:inherit;margin-top:6px;padding:10px;width:100%;border:1px solid #abbdba;border-radius:8px;background:white;color:inherit}
+button{cursor:pointer;background:#00675f;color:white;font-weight:600}button.secondary{background:white;color:#00675f}
+aside{border-left:4px solid #ac431d;background:#fff0e6;padding:14px;margin:18px 0;color:#822e0d}
+output{display:block;white-space:pre-line;font-variant-numeric:tabular-nums}a{color:#00675f}hr{border:0;border-top:1px solid #d7e2df;margin:24px 0}
+@media(max-width:760px){main,.grid{grid-template-columns:1fr}section{padding:16px}}
+</style>
+<style>
+#casebar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:13px 16px;background:#123b40;color:white;border-radius:14px;font:14px/1.35 system-ui;position:sticky;top:0;z-index:1200;box-shadow:0 4px 16px #06262315}
+#casebar a{color:white;text-decoration:none;font-weight:650}
+#casebar a:hover{text-decoration:underline}
+#casebar span{color:#b4ddd9}#casebar .spacer{flex:1}
+#casebar button{font:600 14px system-ui;background:#b4f1ce;border:none;border-radius:8px;padding:8px 13px;color:#123b40;cursor:pointer;margin:0;width:auto}
+#casebar button[hidden]{display:none}#casebar button:disabled{background:#dae8e3}
+#casebar #caseNote{color:#fff4ce;max-width:300px}
+</style>
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="print.css"><script src="inference.js"></script></head><body><div class="webnotice">Educational demo · Fictional inputs only. Calculations run in your browser. GitHub hosts the site and receives web requests. <a href="about.html">Privacy and credits</a></div><div id="casebar">
+<a href="index.html">← Dashboard</a><span id="caseId"></span><div class="spacer"></div>
+<span id="caseNote" role="status"></span>
+<button type="button" id="addCase" hidden>Add to report</button>
+<a id="caseReport" href="index.html#report">Report</a>
+</div>
+
+<script src="cases.js"></script>
+<nav style="display:flex;flex-wrap:wrap;gap:18px;margin:18px 0"><a href="symptoms.html">Symptoms</a><a href="cardiac.html">Heart disease</a><a href="diabetes.html">Diabetes screening</a><a href="ckd.html">Kidney disease</a><a href="anemia.html">Anemia</a><a href="ecg.html">ECG</a><a href="eeg.html">EEG</a><a href="xray.html">Chest X-ray</a><a href="skin.html">Skin lesions</a><a href="mri.html">Brain MRI</a></nav>
+<nav style="display:flex;flex-wrap:wrap;gap:16px;border-bottom:1px solid #c5d6d0;padding-bottom:14px;margin-bottom:16px"><b>Life stages</b><a href="pediatric.html">Pediatric</a><a href="maternal.html">Maternal</a><a href="geriatric.html">Geriatric</a></nav>
+<style>nav a[href="ecg.html"]{font-weight:bold;text-decoration-thickness:3px}</style>
+
+
+
+
+<style>
+nav a[href="ecg.html"]{font-weight:750;text-decoration-thickness:3px}
+.trace{margin:18px 0}canvas{width:100%;display:block}
+small{color:#436562}progress{accent-color:#00675f;width:100%;height:14px}
+#explain div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #d7e2df}
+</style>
+<h1>ECG · Ventricular beats</h1>Screening aid, not a diagnosis. De-identified research examples only. No clinical use.
+<p>Compare a single annotated MLII beat against normal and premature ventricular beats. Other rhythms are outside this experiment.</p>
+<aside>Do not use for live monitoring or emergency decisions. In India call <b>112</b> for emergencies.</aside>
+<section class="trace">
+<div class="grid"><label>PhysioNet example
+<select id="example"><option value="0">Normal beat</option><option value="1">Ventricular premature beat</option><option disabled value="custom">Local CSV</option></select></label>
+<label>Or load a de-identified CSV<input type="file" id="csv" accept=".csv,text/csv"></label></div>
+<small>Exactly 216 rows at 360 Hz in mV. Header must be <code>MLII</code>. Center the annotated beat at row 109 of the numeric data. Confirm acquisition settings before loading. Only numeric samples and signal settings go to this browser.</small>
+<p id="source"></p>
+<canvas id="wave" aria-label="Signal waveform, independent vertical scale per channel"></canvas>
+<small>Time in seconds · Each trace scales independently · Vertical labels show peak-to-peak amplitude</small>
+</section>
+<main><section><h2>Analyze a segment</h2>
+<label>Current chest pain?<select id="pain"><option value="">Select</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+<label>Sudden facial droop, arm weakness or speech trouble?<select id="stroke"><option value="">Select</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+<button id="run">Calculate research score</button>
+<p id="message" role="status"></p>
+<div id="scorebox" hidden><b id="score"></b><progress id="bar" max="1"></progress>
+<p>Feature contributions in log-odds. Positive values increase the score. These associations do not establish causes.</p><div id="explain"></div></div>
+</section><section><h2>Held-out participants</h2>
+<p>6 people · 13719 beats · 1929 positive labels</p>
+<p>AUROC 0.990 · Sensitivity 79.4% · Specificity 99.98% at 0.50</p>
+<aside>Missed 397 of 1,929 ventricular beats. Performance depends on annotation alignment. The app does not find beats in a continuous recording.</aside>
+<p>US research data. No validation in India. Scores are experimental and cannot rule out illness.</p>
+<a href="ecg-v1.json">Per-person metrics</a> · <a href="https://physionet.org/content/mitdb/1.0.0/">PhysioNet source</a> · <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By</a>
+</section></main>
+<script>
+const $=id=>document.getElementById(id), settings={"channels": ["MLII"], "hz": 360, "unit": "mV"},count=216,api='/api/ecg/';
+let samples=null,revision=0,loadId=0;
+function clear(){
+ CaseLab.clear();
+ revision++;$('scorebox').hidden=true;
+ const alert=[$('pain').value,$('stroke').value].includes('yes');
+ $('message').textContent=alert?'Possible emergency. In India call 112 immediately. Do not wait for a score.':'';
+ return alert;
+}
+function draw(){
+ const canvas=$('wave'),w=canvas.clientWidth,h=settings.channels.length*75+24;
+ canvas.width=w*2;canvas.height=h*2;canvas.style.height=h+'px';
+ if(!samples)return;
+ const c=canvas.getContext('2d');c.scale(2,2);c.font='11px system-ui';
+ for(let j=0;j<=5;j++){
+  let x=88+(w-110)*j/5;c.fillStyle='#d9e6e3';c.fillRect(x,0,1,h-20);c.fillStyle='#426562';
+  c.fillText((count/settings.hz*j/5).toFixed(2),x-9,h-4)
+ }
+ samples.forEach((row,i)=>{
+  const y=i*75+37,lo=Math.min(...row),hi=Math.max(...row);
+  c.fillStyle='#163533';c.fillText(settings.channels[i],0,y-4);c.fillText((hi-lo).toFixed(2)+' '+settings.unit,0,y+12);
+  c.strokeStyle='#00756d';c.beginPath();
+  row.forEach((v,j)=>c.lineTo(88+j*(w-110)/(count-1),y+29-58*(v-lo)/(hi-lo||1)));
+  c.stroke();
+ })
+}
+async function load(file){
+ const id=++loadId;clear();samples=null;draw();$('source').textContent='Loading…';
+ try{
+  let rows,label;
+  if(file){
+   if(file.size>400000)throw Error('File too large.');
+   const lines=(await file.text()).trim().split(/\r?\n/);
+   if(lines.shift().trim()!==settings.channels.join(',')||lines.length!==count)throw Error('Check the header and row count.');
+   rows=settings.channels.map(()=>[]);
+   for(const line of lines){
+    const cells=line.split(',');
+    if(cells.length!==rows.length)throw Error('Wrong number of channels.');
+    cells.forEach((v,i)=>{
+     if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v.trim())||!Number.isFinite(+v))throw Error('Only finite decimal samples are accepted.');
+     rows[i].push(+v);
+    })
+   }
+   label='Local CSV · Acquisition settings supplied by the user';
+  }else{
+   const data=(await (await MedAPI(api+'examples')).json())[$('example').value];
+   rows=data.samples;label='Reference recording · '+data.source;
+  }
+  if(id!==loadId)return;
+  samples=rows;$('source').textContent=label;draw();
+ }catch(e){if(id===loadId)$('source').textContent='No signal loaded. '+e.message}
+}
+$('pain').onchange=$('stroke').onchange=clear;
+$('example').onchange=()=>{$('csv').value='';load()};
+$('csv').onchange=()=>{if($('csv').files[0]){$('example').value='custom';load($('csv').files[0])}};
+$('run').onclick=async()=>{
+ if(clear())return;
+ if(!$('pain').value||!$('stroke').value||!samples){$('message').textContent='Load a segment and answer both questions.';return}
+ const token=revision;
+ try{
+  const res=await MedAPI(api+'predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...settings,samples,chest_pain:false,stroke_signs:false})});
+  const r=await res.json();if(token!==revision)return;
+  $('message').textContent=r.message;
+  if(r.score===undefined)return;
+  CaseLab.offer(r.summary,$('example').value!=='custom');
+  $('scorebox').hidden=false;$('score').textContent='Ventricular premature beat score · '+r.score.toFixed(3)+' / 1';$('bar').value=r.score;
+  $('explain').textContent='Baseline '+r.baseline.toFixed(3);
+  for(const [name,value] of Object.entries(r.contributions).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))){
+   const row=document.createElement('div'),num=document.createElement('b');
+   num.textContent=(value>=0?'+':'')+value.toFixed(3);row.append(name,num);$('explain').append(row);
+  }
+ }catch{if(token===revision)$('message').textContent='Score unavailable. Check the server.'}
+};
+window.addEventListener('resize',draw);load();
+</script></html>

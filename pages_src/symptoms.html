@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedPredict · Symptom explorer</title>
+<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="print.css">
+<script src="inference.js"></script>
+<style>
+#options{max-height:365px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:5px}
+#options label{display:flex;align-items:center;gap:6px;font-size:14px}
+#options input{flex-shrink:0}#options label[hidden]{display:none}
+main section{margin:20px 0}select,input{margin:6px 0}p{margin:10px 0}
+#controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style></head><body>
+<main class="wrap">
+<header class="top" style="padding:14px"><a style="color:white" href="index.html">← Dashboard</a><span id="caseId"></span><span id="caseNote"></span><button id="addCase" hidden></button><a style="color:white" id="caseReport" href="index.html#report">Report</a></header>
+<section>
+<h1>Symptom explorer</h1>
+<p>Fictional inputs only. Explore the original 66-condition voting model using selected symptoms. The public demo omits free-text interpretation and clinical triage.</p>
+<div class="safety">The training data contain synthetic cases and overlap with test records. Model weights are not personal probabilities. Do not use this for medical decisions. For emergencies in India call 112 immediately.</div>
+<label>Search 168 symptoms<br><input type="search" id="query" placeholder="Filter e.g. cough"></label>
+<div id="options"></div>
+<p id="chosen"></p>
+<label>Current chest pain, sudden facial droop, arm weakness or speech trouble?<br><select id="urgent"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+<div id="controls"><button id="rank">Rank selected symptoms</button><button id="reset" class="link">Clear selection</button></div>
+<p role="status" id="notice"></p><ol id="list"></ol>
+</section></main>
+<script src="cases.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let version=0,model;
+const items=[];
+function clearResults(){
+ version++;CaseLab.clear();$('list').replaceChildren();
+ $('chosen').textContent='Selected: '+(items.filter(o=>o.input.checked).map(o=>o.label).join(', ')||'None');
+ $('notice').textContent=$('urgent').value==='yes'?'Possible emergency. In India call 112 immediately. Do not wait for a score.':'';
+}
+fetch('symptoms.json').then(r=>r.json()).then(data=>{
+ for(const s of data.sort((a,b)=>a.label.localeCompare(b.label))){
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type='checkbox';input.onchange=clearResults;label.append(input,s.label);
+  $('options').append(label);items.push({...s,input,element:label});
+ }
+ clearResults();
+});
+$('query').oninput=()=>{for(const o of items)o.element.hidden=!o.label.toLowerCase().includes($('query').value.toLowerCase())};
+$('urgent').onchange=clearResults;
+$('reset').onclick=()=>{for(const o of items){o.input.checked=false;o.element.hidden=false}$('query').value='';clearResults()};
+function ranking(a,selected){
+ const x=a.features.map(s=>selected.has(s)?1:0);
+ function leaf(t){while(Array.isArray(t))t=t[1+x[t[0]]];return t}
+ function soft(v){const max=Math.max(...v),exp=v.map(n=>Math.exp(n-max)),sum=exp.reduce((u,n)=>u+n,0);return exp.map(n=>n/sum)}
+ const l=soft(a.coefficients.map((row,i)=>row.reduce((n,c,j)=>n+c*x[j],a.bias[i])));
+ const forest=a.labels.map(()=>0),gb=a.labels.map(()=>0);
+ for(const tree of a.trees)for(const [j,p] of Object.entries(leaf(tree)))forest[j]+=p/a.trees.length;
+ a.boosting.forEach((tree,i)=>gb[i%gb.length]+=leaf(tree));
+ const g=soft(gb),[wl,wf,wg]=a.weights;
+ return a.labels.map((name,i)=>({name,value:(l[i]*wl+forest[i]*wf+g[i]*wg)/(wl+wf+wg)})).sort((a,b)=>b.value-a.value);
+}
+$('rank').onclick=async()=>{
+ clearResults();const token=version;
+ if($('urgent').value==='yes')return;
+ const chosen=items.filter(o=>o.input.checked);
+ if(!chosen.length||!$('urgent').value){$('notice').textContent='Select symptoms and answer the emergency question.';return}
+ $('notice').textContent='Loading the research model…';
+ try{
+  const a=model??=await readWeights('ranking');
+  if(token!==version)return;
+  const rows=ranking(a,new Set(chosen.map(o=>o.slug))).slice(0,5);
+  $('notice').textContent='Model ranking only. No diagnosis or urgency assessment.';
+  const details=['Selected: '+chosen.map(o=>o.label).join(', ')];
+  for(const row of rows){
+   const li=document.createElement('li');li.textContent=row.name+' · '+(row.value*100).toFixed(1)+'% model weight';
+   $('list').append(li);details.push(li.textContent);
+  }
+  CaseLab.offer({key:'symptoms',status:'research',profile:{},headline:'Symptom ranking',details,when:new Date().toISOString()},false);
+ }catch{$('notice').textContent='Unable to load model. Try a current browser and check the network.'}
+};
+</script></body></html>

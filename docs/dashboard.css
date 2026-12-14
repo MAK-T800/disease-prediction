@@ -1,0 +1,47 @@
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#153b40;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+[hidden]{display:none!important}.wrap{max-width:1260px;width:92%;margin:auto}
+header{background:#103b41;color:white}.top,.brand,nav,.intro,.controls,.heading,.filters{display:flex;align-items:center;gap:14px}
+.top{min-height:74px;gap:6vw}.brand{font-size:23px;letter-spacing:-.8px;font-weight:680;gap:10px}
+nav{gap:24px}nav a{padding:24px 0 22px;text-decoration:none;color:#cce1df;border-bottom:3px solid transparent}
+nav a.active{color:white;border-color:#acf3ce}
+#count{padding:2px 7px;border-radius:9px;background:#2d595d;font-size:12px}.local{margin-left:auto;color:#b8ebd4;font-size:13px}
+.intro,.heading{justify-content:space-between;flex-wrap:wrap}.intro{margin:30px 0 18px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3vw,40px);line-height:1.23;letter-spacing:-1.5px}
+h2{font-size:21px;letter-spacing:-.6px}h3{font-size:17px;letter-spacing:-.25px}
+.eyebrow,.label{color:#007064;letter-spacing:1.5px;font-size:11px;font-weight:750}
+input,button,select{font:inherit;max-width:100%;border-radius:9px;border:1px solid #c9d8d5;background:white;padding:10px;color:inherit}
+button,select,input[type=checkbox]{cursor:pointer}
+button{background:#006d60;border-color:transparent;color:white;font-weight:600;padding:10px 16px}
+button:hover{filter:brightness(.93)}button:disabled{opacity:.5;cursor:default}
+.safety,#emergency{border-radius:10px;background:#fff2df;color:#784018;padding:12px 18px;font-size:14px;margin-bottom:24px}
+#emergency{background:#8a2720;color:white;font-weight:650}
+.columns{display:grid;grid-template-columns:315px minmax(0,1fr);gap:32px}
+section,.tile,.empty{border:1px solid #dce6e3;border-radius:16px;padding:21px;background:white}
+aside section{box-shadow:0 4px 20px #153b4005}
+.sub,small,time{color:#506c6f;font-size:14px;font-weight:400}
+p.sub{margin:5px 0 16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}
+label{font-size:13px;font-weight:630}.pair select,.pair input{display:block;width:100%;font-weight:400;margin-top:5px;padding:9px 6px;font-size:14px}
+fieldset{border:0;margin:22px 0 14px;padding:0}
+legend{font-weight:650;padding:0;margin-bottom:7px}
+.tag{font-size:14px;display:flex;align-items:center;gap:9px;padding:5px 0;font-weight:450}
+input[type=checkbox]{accent-color:#007064;width:17px;height:17px;margin:0}
+.save{width:100%}#feedback,#pdfStatus{color:#036458;font-size:14px;margin-top:8px}
+.link{padding:5px 0;background:none;color:#9b4030;font-size:13px}
+.library{margin:30px 0 12px}.filters{gap:6px;flex-wrap:wrap;margin:12px 0 16px}
+.filters button{font-size:13px;background:transparent;color:#3e5e60;padding:7px 12px;border:1px solid #cadbd8;border-radius:20px}
+.filters button.active{background:#163f44;color:white;border-color:#163f44}
+#search{font-size:14px;width:190px}
+#cards,#suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;position:relative;padding:18px 20px}
+.tile strong{position:absolute;right:16px;top:14px;font-size:20px;color:#007064}
+.tile .why{margin-top:auto;padding-top:6px;color:#00695c;font-size:13px;font-weight:600}
+.tile.disabled .why{color:#96512c}
+a.tile:hover{border-color:#469d8b;box-shadow:0 3px 12px #153b400b}
+#suggestions .tile{background:#daf2e9;border-color:#b2ded0}
+#suggestions .tile:only-child,.empty{grid-column:1/-1}
+.empty{border-style:dashed;color:#496b6e}.entry{margin:12px 0}.entry.example{background:#fffbf3}
+.entry h3{margin:8px 0}.entry p{margin:5px 0}.entry small{display:block;margin-top:12px}
+.entry b{color:#007064}time{font-size:12px}
+footer{padding:28px 0;color:#526e6e;font-size:13px}
+@media(max-width:900px){.columns{grid-template-columns:260px minmax(0,1fr);gap:16px}.local{display:none}#cards,#suggestions{grid-template-columns:1fr}}
+@media(max-width:680px){.columns{display:flex;flex-direction:column}.top{flex-wrap:wrap;gap:0;justify-content:space-between;padding-top:10px}nav a{padding:12px 0}.brand{font-size:19px}nav{gap:12px;font-size:14px}.controls{gap:8px}.intro{margin-top:20px}fieldset{display:grid;grid-template-columns:1fr 1fr;gap:2px}.tag{font-size:13px}.heading{gap:8px}#search{width:155px}#report{order:-1}article{min-width:0}.tile{overflow-wrap:anywhere}}
