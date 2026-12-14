@@ -1,0 +1,20 @@
+# Exclude Python backend, ML models, datasets, and GitHub Pages build from Vercel.
+# Vercel only uploads: vercel.json, api/[...path].js, and public/
+*.py
+requirements.txt
+render.yaml
+railway.json
+Procfile
+.python-version
+ml/
+models/
+data/
+screening/
+scripts/
+tests/
+templates/
+static/
+pages_src/
+docs/
+__pycache__/
+*.pyc

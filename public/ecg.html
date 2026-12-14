@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MedPredict · ECG · Ventricular beats</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+<header class="site-header" id="casebar">
+  <div class="wrap top">
+    <a class="brand" href="/">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#a8f0cd"/>
+        <path d="M4 19H11L15 9L20 27L24 15L27 19H32" fill="none" stroke="#0c3238" stroke-width="2.7" stroke-linejoin="round"/>
+      </svg>
+      MedPredict
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="/">← All Tools</a>
+      <a href="/symptoms" class="">Symptoms (66)</a>
+      <a id="caseReport" href="/#report">Case report</a>
+    </nav>
+    <div class="header-right">
+      <span id="caseNote" role="status" style="font-size:12.5px;color:#fff3c4"></span>
+      <button type="button" id="addCase" class="btn-save-report" hidden>Save to case report</button>
+      <span class="case-chip">Case: <strong id="caseId"></strong></span>
+    </div>
+  </div>
+</header>
+<div class="tool-strip-bar">
+  <nav class="wrap tool-strip" aria-label="Screening modules">
+    <a href="/symptoms" class="">Symptoms</a>
+    <span class="group-sep">Clinical</span>
+    <a href="/cardiac" class="">Heart</a>
+    <a href="/diabetes" class="">HbA1c</a>
+    <a href="/ckd" class="">Kidney</a>
+    <a href="/anemia" class="">Anemia</a>
+    <span class="group-sep">Stages</span>
+    <a href="/pediatric" class="">Pediatric</a>
+    <a href="/maternal" class="">Maternal</a>
+    <a href="/geriatric" class="">Geriatric</a>
+    <span class="group-sep">Signals</span>
+    <a href="/ecg" class="active">ECG</a>
+    <a href="/eeg" class="">EEG</a>
+    <span class="group-sep">Imaging</span>
+    <a href="/xray" class="">Chest X-ray</a>
+    <a href="/skin" class="">Skin</a>
+    <a href="/mri" class="">Brain MRI</a>
+  </nav>
+</div>
+<script src="/static/cases.js"></script>
+
+
+
+
+<style>
+.wave-card { margin-bottom: 18px; }
+canvas#wave { width: 100%; display: block; background: #f9fcfb; border: 1px solid var(--border); border-radius: 10px; margin: 10px 0 6px; }
+.preset-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.preset-pill { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+.preset-pill.active { background: var(--brand-dark); color: #fff; border-color: var(--brand-dark); }
+</style>
+
+<div class="wrap module-page">
+  <div class="module-header">
+    <span class="eyebrow">PHYSIOLOGICAL SIGNAL RESEARCH MODEL</span>
+    <h1>ECG · Ventricular beats</h1>
+    <p>
+      Compare a single annotated MLII ECG beat (216 samples @ 360 Hz) against normal and ventricular premature beats.
+      <span class="sub">(Screening aid, not a diagnosis. De-identified research examples only. No clinical use.)</span>
+    </p>
+  </div>
+
+  <div id="emergencyBanner" class="emergency-alert" role="alert" hidden>
+    Possible medical emergency. In India call <strong>112 immediately</strong> — do not use experimental waveform tools for acute care.
+  </div>
+
+  <!-- Waveform Viewer Card -->
+  <section class="card-panel wave-card">
+    <div class="heading">
+      <div>
+        <h2>1. Select PhysioNet Reference or Upload CSV</h2>
+        <p id="source" class="sub" style="margin:2px 0 0">Loading waveform…</p>
+      </div>
+      <div class="preset-pills">
+        <button type="button" class="preset-pill active" id="preset0">⚡ Normal beat</button>
+        <button type="button" class="preset-pill" id="preset1">⚡ Ventricular premature beat</button>
+        <button type="button" class="secondary" id="downloadSampleCsv" style="padding:6px 12px;font-size:12.5px">Download CSV Template ↓</button>
+      </div>
+    </div>
+
+    <select id="example" hidden>
+      <option value="0">Normal beat</option>
+      <option value="1">Ventricular premature beat</option>
+      <option value="custom">Local CSV</option>
+    </select>
+
+    <canvas id="wave" aria-label="Signal waveform, independent vertical scale per channel"></canvas>
+
+    <div class="heading" style="margin-top:8px">
+      <small>Time in seconds · Independent vertical scale per channel (peak-to-peak mV)</small>
+      <details style="font-size:13px">
+        <summary style="cursor:pointer;font-weight:600;color:var(--accent)">Upload custom de-identified CSV</summary>
+        <div style="margin-top:8px;padding:10px;background:var(--surface-alt);border:1px solid var(--border);border-radius:9px">
+          <input type="file" id="csv" accept=".csv,text/csv" style="font-size:13px">
+          <small style="display:block;margin-top:6px">
+            Required format: exactly 216 rows at 360 Hz in mV, header <code>MLII</code>.
+            Center the annotated beat at row 109.
+          </small>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <main class="module-grid">
+    <!-- LEFT: CONTROLS & SCORE -->
+    <section class="card-panel">
+      <div class="heading" style="margin-bottom:12px">
+        <h2>2. Segment Analysis</h2>
+        <button id="run" type="button" style="padding:8px 16px;font-size:13.5px">Recalculate Score</button>
+      </div>
+
+      <div class="emergency-check-bar">
+        <label class="emergency-toggle-label">
+          <input type="checkbox" id="emergencyFlag">
+          Acute chest pain, facial droop, arm weakness, or speech trouble right now?
+        </label>
+        <span class="sub" style="font-size:12px">Call 112 if yes</span>
+      </div>
+
+      <p id="message" class="sub" role="status"></p>
+
+      <div id="scorebox" class="visual-result-card" hidden>
+        <div class="score-top">
+          <div>
+            <span class="label">Ventricular premature beat Score</span>
+            <div class="score-big" id="scoreNumber">0.000</div>
+          </div>
+          <span id="statusPill" class="score-status-pill">Waveform Score</span>
+        </div>
+        <div class="gauge-track">
+          <div id="gaugeFill" class="gauge-fill" style="width:0%"></div>
+          <div class="gauge-cutoff" style="left:50%" title="0.50 cutoff"></div>
+        </div>
+        <div class="gauge-legend">
+          <span>0.00 (Normal beat)</span>
+          <span>Cutoff: 0.500</span>
+          <span>1.00 (Ventricular premature beat)</span>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="heading">
+            <span class="label" style="color:var(--muted)">Top Signal Feature Contributions (Log-Odds)</span>
+            <span class="sub" style="font-size:11.5px">Baseline: <strong id="baseVal">0.00</strong></span>
+          </div>
+          <div id="explain" class="contrib-list"></div>
+        </div>
+
+        <div class="inline-report-bar">
+          <span id="caseNoteInline" class="sub" style="font-weight:600;color:var(--accent)"></span>
+          <button type="button" id="addCaseInline" class="btn-save-report" hidden>Save to case report</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: EVALUATION -->
+    <section class="card-panel">
+      <h2>Held-Out Participant Validation</h2>
+      <p style="margin-top:8px;font-weight:600">
+        6 held-out participants · 13719 beats (1929 positive)
+      </p>
+      <p class="sub" style="margin-top:4px">
+        AUROC <strong>0.990</strong> · Sensitivity <strong>79.4%</strong> · Specificity <strong>99.98%</strong> at 0.50
+      </p>
+      <div class="limitation-note">
+        Missed 397 of 1,929 ventricular beats. Accuracy relies on centered beat alignment; this tool does not detect beats in continuous raw Holter streams.
+        US PhysioNet data without external Indian validation.
+      </div>
+      <p style="font-size:13px;margin-top:10px">
+        <a href="/api/ecg/model" style="color:var(--accent);font-weight:600">Per-subject JSON metrics</a> ·
+        <a href="https://physionet.org/content/mitdb/1.0.0/" style="color:var(--accent)">PhysioNet (MIT-BIH)</a> ·
+        <a href="https://opendatacommons.org/licenses/by/1-0/" style="color:var(--accent)">ODC-By</a>
+      </p>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id),
+  settings = {"channels": ["MLII"], "hz": 360, "unit": "mV"},
+  count = 216,
+  api = "/api/ecg/";
+
+let samples = null, revision = 0, loadId = 0;
+
+function clear() {
+  CaseLab.clear();
+  revision++;
+  $("scorebox").hidden = true;
+  const alert = $("emergencyFlag").checked;
+  $("emergencyBanner").hidden = !alert;
+  $("run").disabled = alert || !samples;
+  $("message").textContent = alert ? "Possible emergency. Call 112 immediately." : "";
+  return alert;
+}
+
+function draw() {
+  const canvas = $("wave"), w = Math.max(280, canvas.clientWidth), h = settings.channels.length * 72 + 24;
+  canvas.width = w * 2;
+  canvas.height = h * 2;
+  canvas.style.height = h + "px";
+  if (!samples) return;
+  const c = canvas.getContext("2d");
+  c.scale(2, 2);
+  c.font = "11px Inter, system-ui, sans-serif";
+  for (let j = 0; j <= 5; j++) {
+    const x = 86 + ((w - 106) * j) / 5;
+    c.fillStyle = "#e2ecea";
+    c.fillRect(x, 0, 1, h - 20);
+    c.fillStyle = "#526d70";
+    c.fillText(((count / settings.hz) * (j / 5)).toFixed(2) + "s", x - 11, h - 5);
+  }
+  samples.forEach((row, i) => {
+    const y = i * 72 + 35, lo = Math.min(...row), hi = Math.max(...row);
+    c.fillStyle = "#102a2e";
+    c.fillText(settings.channels[i], 8, y - 4);
+    c.fillStyle = "#526d70";
+    c.fillText((hi - lo).toFixed(2) + " " + settings.unit, 8, y + 11);
+    c.strokeStyle = "#0b7a6b";
+    c.lineWidth = 1.35;
+    c.beginPath();
+    row.forEach((v, j) => {
+      const px = 86 + (j * (w - 106)) / (count - 1);
+      const py = y + 27 - (54 * (v - lo)) / (hi - lo || 1);
+      if (j === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    });
+    c.stroke();
+  });
+}
+
+async function runScore() {
+  if (clear() || !samples) return;
+  const token = revision;
+  $("message").textContent = "Analyzing waveform…";
+  try {
+    const res = await fetch(api + "predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...settings, samples, chest_pain: false, stroke_signs: false }),
+    });
+    const r = await res.json();
+    if (token !== revision) return;
+    $("message").textContent = r.message || "";
+    if (r.score === undefined) return;
+
+    const isDemo = $("example").value !== "custom";
+    CaseLab.offer(r.summary, isDemo);
+
+    $("scorebox").hidden = false;
+    $("scoreNumber").innerHTML = r.score.toFixed(3) + ' <small style="font-size:15px;font-weight:500;color:var(--muted)">/ 1.000</small>';
+    const pill = $("statusPill");
+    pill.textContent = r.status === "uncertain" ? "Near Cutoff (Uncertain)" : (isDemo ? "Demo Reference" : "Custom CSV");
+    pill.className = "score-status-pill" + (r.status === "uncertain" ? " uncertain" : "");
+    $("gaugeFill").style.width = Math.min(100, Math.max(1, r.score * 100)).toFixed(1) + "%";
+    $("baseVal").textContent = r.baseline.toFixed(3);
+
+    const entries = Object.entries(r.contributions || {}).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const maxAbs = Math.max(0.25, ...entries.map(([, v]) => Math.abs(v)));
+    const box = $("explain");
+    box.innerHTML = "";
+    for (const [name, v] of entries.slice(0, 8)) {
+      const pct = Math.min(50, (Math.abs(v) / maxAbs) * 48);
+      const row = document.createElement("div");
+      row.className = "contrib-row";
+      row.innerHTML = `<span>${name}</span><div class="contrib-bar-wrap"><div class="contrib-center"></div><div class="${v >= 0 ? "contrib-fill-pos" : "contrib-fill-neg"}" style="width:${pct.toFixed(1)}%"></div></div><span class="contrib-val" style="color:${v >= 0 ? "#c05621" : "var(--accent)"}">${(v >= 0 ? "+" : "") + v.toFixed(3)}</span>`;
+      box.append(row);
+    }
+  } catch {
+    if (token === revision) $("message").textContent = "Score unavailable. Backend API may be waking up — retry in a moment.";
+  }
+}
+
+async function load(file) {
+  const id = ++loadId;
+  samples = null;
+  clear();
+  draw();
+  $("source").textContent = "Loading waveform…";
+  try {
+    let rows, label;
+    if (file) {
+      if (file.size > 400000) throw Error("File exceeds 400 KB limit.");
+      const lines = (await file.text()).trim().split(/\r?\n/);
+      if (lines.shift().trim() !== settings.channels.join(",") || lines.length !== count) {
+        throw Error(`Expected header '${settings.channels.join(",")}' and ${count} numeric rows.`);
+      }
+      rows = settings.channels.map(() => []);
+      for (const line of lines) {
+        const cells = line.split(",");
+        if (cells.length !== rows.length) throw Error("Channel column count mismatch.");
+        cells.forEach((v, i) => {
+          if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v.trim()) || !Number.isFinite(+v)) {
+            throw Error("Only finite decimal numbers accepted.");
+          }
+          rows[i].push(+v);
+        });
+      }
+      label = "Custom uploaded CSV · User-supplied acquisition parameters";
+    } else {
+      const data = (await (await fetch(api + "examples")).json())[$("example").value];
+      rows = data.samples;
+      label = "PhysioNet reference · " + data.source;
+    }
+    if (id !== loadId) return;
+    samples = rows;
+    $("source").textContent = label;
+    draw();
+    runScore();
+  } catch (e) {
+    if (id === loadId) $("source").textContent = "Waveform error: " + e.message;
+  }
+}
+
+function selectPreset(val) {
+  $("example").value = val;
+  $("csv").value = "";
+  $("preset0").classList.toggle("active", val === "0");
+  $("preset1").classList.toggle("active", val === "1");
+  load();
+}
+
+$("preset0").onclick = () => selectPreset("0");
+$("preset1").onclick = () => selectPreset("1");
+$("csv").onchange = () => {
+  if ($("csv").files[0]) {
+    $("example").value = "custom";
+    $("preset0").classList.remove("active");
+    $("preset1").classList.remove("active");
+    load($("csv").files[0]);
+  }
+};
+$("emergencyFlag").onchange = () => {
+  if (!clear() && samples) runScore();
+};
+$("run").onclick = runScore;
+
+$("downloadSampleCsv").onclick = () => {
+  if (!samples) return;
+  const lines = [settings.channels.join(",")];
+  for (let r = 0; r < count; r++) {
+    lines.push(samples.map((ch) => ch[r]).join(","));
+  }
+  const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "ecg-sample-template.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
+
+window.addEventListener("resize", draw);
+load();
+</script>
+<script src="/static/cloud-status.js"></script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MedPredict · Anemia • Low hemoglobin</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+<header class="site-header" id="casebar">
+  <div class="wrap top">
+    <a class="brand" href="/">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#a8f0cd"/>
+        <path d="M4 19H11L15 9L20 27L24 15L27 19H32" fill="none" stroke="#0c3238" stroke-width="2.7" stroke-linejoin="round"/>
+      </svg>
+      MedPredict
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="/">← All Tools</a>
+      <a href="/symptoms" class="">Symptoms (66)</a>
+      <a id="caseReport" href="/#report">Case report</a>
+    </nav>
+    <div class="header-right">
+      <span id="caseNote" role="status" style="font-size:12.5px;color:#fff3c4"></span>
+      <button type="button" id="addCase" class="btn-save-report" hidden>Save to case report</button>
+      <span class="case-chip">Case: <strong id="caseId"></strong></span>
+    </div>
+  </div>
+</header>
+<div class="tool-strip-bar">
+  <nav class="wrap tool-strip" aria-label="Screening modules">
+    <a href="/symptoms" class="">Symptoms</a>
+    <span class="group-sep">Clinical</span>
+    <a href="/cardiac" class="">Heart</a>
+    <a href="/diabetes" class="">HbA1c</a>
+    <a href="/ckd" class="">Kidney</a>
+    <a href="/anemia" class="active">Anemia</a>
+    <span class="group-sep">Stages</span>
+    <a href="/pediatric" class="">Pediatric</a>
+    <a href="/maternal" class="">Maternal</a>
+    <a href="/geriatric" class="">Geriatric</a>
+    <span class="group-sep">Signals</span>
+    <a href="/ecg" class="">ECG</a>
+    <a href="/eeg" class="">EEG</a>
+    <span class="group-sep">Imaging</span>
+    <a href="/xray" class="">Chest X-ray</a>
+    <a href="/skin" class="">Skin</a>
+    <a href="/mri" class="">Brain MRI</a>
+  </nav>
+</div>
+<script src="/static/cases.js"></script>
+
+<div class="wrap module-page">
+  <div class="module-header">
+    <span class="eyebrow">CLINICAL DATA RESEARCH MODEL</span>
+    <h1>Anemia • Low hemoglobin</h1>
+    <p>
+      Explore low hemoglobin at the same exam in nonpregnant adults aged 20–44 using CBC indices and dietary iron intake.
+      
+      <span class="sub">(Screening aid, not a diagnosis. De-identified research examples only. No clinical use.)</span>
+    </p>
+  </div>
+
+  <div id="emergencyBanner" class="emergency-alert" role="alert" hidden>
+    Possible medical emergency. In India call <strong>112 immediately</strong> — do not wait for a research score.
+  </div>
+
+  <main class="module-grid">
+    <!-- LEFT: INPUT FORM -->
+    <section class="card-panel">
+      <div class="heading" style="margin-bottom:12px">
+        <h2>Case Inputs</h2>
+        <div style="display:flex;gap:6px">
+          <button class="secondary" type="button" id="sample" style="padding:6px 12px;font-size:13px">⚡ Try Demo Example</button>
+          <button class="secondary" type="button" id="resetBtn" style="padding:6px 10px;font-size:13px">Reset</button>
+        </div>
+      </div>
+
+      <div class="emergency-check-bar">
+        <label class="emergency-toggle-label">
+          <input type="checkbox" id="emergencyFlag">
+          Acute chest pain, facial droop, arm weakness, or speech trouble right now?
+        </label>
+        <span class="sub" style="font-size:12px">Call 112 if yes</span>
+      </div>
+
+      <form id="caseform" autocomplete="off">
+        <div class="field-grid">
+          
+          <label data-field="pregnant">
+            Currently pregnant?
+            
+            <select name="pregnant"><option value="">Choose...</option><option value="0">No</option><option value="1">Yes</option></select>
+            
+            <span class="range-hint" id="hint-pregnant"></span>
+          </label>
+          
+          <label data-field="age">
+            Age (whole years, 20–44)
+            
+            <input type="number" name="age" step="any" placeholder="Enter value">
+            
+            <span class="range-hint" id="hint-age"></span>
+          </label>
+          
+          <label data-field="sex">
+            Recorded sex
+            
+            <select name="sex"><option value="">Choose...</option><option value="0">Female</option><option value="1">Male</option></select>
+            
+            <span class="range-hint" id="hint-sex"></span>
+          </label>
+          
+          <label data-field="iron">
+            Iron from food and drinks (mg, previous day)
+            
+            <input type="number" name="iron" step="any" placeholder="Enter value">
+            
+            <span class="range-hint" id="hint-iron"></span>
+          </label>
+          
+          <label data-field="mcv">
+            Mean cell volume (fL)
+            
+            <input type="number" name="mcv" step="any" placeholder="Enter value">
+            
+            <span class="range-hint" id="hint-mcv"></span>
+          </label>
+          
+          <label data-field="rdw">
+            Red cell distribution width (%)
+            
+            <input type="number" name="rdw" step="any" placeholder="Enter value">
+            
+            <span class="range-hint" id="hint-rdw"></span>
+          </label>
+          
+        </div>
+        <div class="action-row">
+          <button type="submit" id="submitBtn" style="flex:1">Calculate Low hemoglobin score</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- RIGHT: VISUAL SCORE & VALIDATION -->
+    <section class="card-panel">
+      <h2>Model Output</h2>
+      <div id="visualResult" class="visual-result-card" hidden>
+        <div class="score-top">
+          <div>
+            <span class="label">Low hemoglobin score</span>
+            <div class="score-big" id="scoreNumber">0.000 <small style="font-size:15px;font-weight:500;color:var(--muted)">/ 1.000</small></div>
+          </div>
+          <span id="statusPill" class="score-status-pill">Research estimate</span>
+        </div>
+
+        <div class="gauge-track" title="Score relative to experimental cutoff">
+          <div id="gaugeFill" class="gauge-fill" style="width:0%"></div>
+          <div id="gaugeCutoff" class="gauge-cutoff" style="left:50%" title="Experimental cutoff"></div>
+        </div>
+        <div class="gauge-legend">
+          <span>0.00</span>
+          <span id="cutoffLabel">Experimental cutoff: 0.500</span>
+          <span>1.00</span>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="heading">
+            <span class="label" style="color:var(--muted)">Feature Effects (Log-Odds vs. Training Mean)</span>
+            <span class="sub" style="font-size:11.5px">Teal lowers · Coral raises</span>
+          </div>
+          <div id="contribBars" class="contrib-list"></div>
+        </div>
+
+        <div class="inline-report-bar">
+          <span id="caseNoteInline" class="sub" style="font-weight:600;color:var(--accent)"></span>
+          <button type="button" id="addCaseInline" class="btn-save-report" hidden>Save to case report</button>
+        </div>
+      </div>
+
+      <output id="result" class="sr-output" aria-live="polite">Enter values or click "⚡ Try Demo Example" to see how each feature shifts the Low hemoglobin score.</output>
+
+      <details class="eval-details" open>
+        <summary>
+          US Survey Evaluation &amp; Limitations
+          
+        </summary>
+        <div style="margin-top:10px;font-size:13.5px">
+          
+          <p style="font-weight:600;margin-bottom:4px">NHANES 2015–16 → 2017–18 · 1,630 records</p>
+          
+          <div id="stats" class="sub"></div>
+
+          <div class="limitation-note">
+            Most flags were false alarms. Weighted sensitivity 96.9% (women) vs 51.1% (men, only 10 positive male records).
+            
+            No external Indian clinical validation.
+          </div>
+          <a href="/api/anemia/model" style="font-size:13px;font-weight:600;color:var(--accent)">View raw JSON coefficients &amp; subgroup metrics →</a>
+        </div>
+      </details>
+    </section>
+  </main>
+</div>
+
+<script>
+const form = document.querySelector("#caseform"),
+  out = document.querySelector("#result"),
+  visual = document.querySelector("#visualResult"),
+  emergFlag = document.querySelector("#emergencyFlag"),
+  emergBanner = document.querySelector("#emergencyBanner"),
+  fields = {"age": "Age (whole years, 20\u201344)", "iron": "Iron from food and drinks (mg, previous day)", "mcv": "Mean cell volume (fL)", "rdw": "Red cell distribution width (%)", "sex": "Recorded sex"},
+  sample = {"age": 32, "iron": 12, "mcv": 84, "pregnant": 0, "rdw": 14, "sex": 0},
+  scoreTitle = "Low hemoglobin score";
+
+let version = 0, exampleMode = false, cutoff = 0.5;
+CaseLab.fill(form);
+
+function clearResult() {
+  CaseLab.clear();
+  version++;
+  visual.hidden = true;
+  const isEmerg = emergFlag.checked;
+  emergBanner.hidden = !isEmerg;
+  document.querySelector("#submitBtn").disabled = isEmerg;
+  out.textContent = isEmerg
+    ? "Possible emergency. In India call 112 immediately. Do not wait for a score."
+    : "Ready to calculate.";
+}
+
+emergFlag.onchange = clearResult;
+form.oninput = () => { exampleMode = false; clearResult(); };
+
+document.querySelector("#resetBtn").onclick = () => {
+  exampleMode = false;
+  emergFlag.checked = false;
+  form.reset();
+  CaseLab.fill(form);
+  clearResult();
+};
+
+async function submitScore() {
+  clearResult();
+  if (emergFlag.checked) return;
+  const ticket = version;
+  const data = Object.fromEntries(new FormData(form));
+  for (const k in sample) data[k] = data[k] === "" ? null : Number(data[k]);
+  data.chest_pain = false;
+  data.stroke_signs = false;
+
+  out.textContent = "Calculating...";
+  try {
+    const r = await (await fetch("/api/anemia/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    })).json();
+    if (ticket !== version) return;
+
+    if (r.score === undefined) {
+      out.textContent = r.message || "Check input values and eligibility ranges.";
+      return;
+    }
+
+    CaseLab.offer(r.summary, exampleMode);
+
+    // Render visual gauge & diverging contribution bars
+    visual.hidden = false;
+    document.querySelector("#scoreNumber").innerHTML =
+      r.score.toFixed(3) + ' <small style="font-size:15px;font-weight:500;color:var(--muted)">/ 1.000</small>';
+    const pill = document.querySelector("#statusPill");
+    pill.textContent = r.status === "uncertain" ? "Near Cutoff (Uncertain)" : (exampleMode ? "Demo Estimate" : "Research Estimate");
+    pill.className = "score-status-pill" + (r.status === "uncertain" ? " uncertain" : "");
+
+    const cut = r.threshold ?? cutoff;
+    document.querySelector("#gaugeFill").style.width = Math.min(100, Math.max(1, r.score * 100)).toFixed(1) + "%";
+    document.querySelector("#gaugeCutoff").style.left = Math.min(99, Math.max(1, cut * 100)).toFixed(1) + "%";
+    document.querySelector("#cutoffLabel").textContent = "Experimental cutoff: " + cut.toFixed(3);
+
+    const entries = Object.entries(r.contributions || {}).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const maxAbs = Math.max(0.25, ...entries.map(([, v]) => Math.abs(v)));
+    const barsEl = document.querySelector("#contribBars");
+    barsEl.innerHTML = "";
+    for (const [k, v] of entries) {
+      const pct = Math.min(50, (Math.abs(v) / maxAbs) * 48);
+      const row = document.createElement("div");
+      row.className = "contrib-row";
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = fields[k] || k;
+      const barWrap = document.createElement("div");
+      barWrap.className = "contrib-bar-wrap";
+      barWrap.innerHTML = `<div class="contrib-center"></div><div class="${v >= 0 ? "contrib-fill-pos" : "contrib-fill-neg"}" style="width:${pct.toFixed(1)}%"></div>`;
+      const valSpan = document.createElement("span");
+      valSpan.className = "contrib-val";
+      valSpan.style.color = v >= 0 ? "#c05621" : "var(--accent)";
+      valSpan.textContent = (v >= 0 ? "+" : "") + v.toFixed(3);
+      row.append(labelSpan, barWrap, valSpan);
+      barsEl.append(row);
+    }
+
+    out.textContent = r.message + " (Baseline log-odds: " + r.baseline.toFixed(3) + ". Associations do not establish causation.)";
+  } catch {
+    if (ticket === version) out.textContent = "Score unavailable. Backend API may be waking up — retry in a moment.";
+  }
+}
+
+document.querySelector("#sample").onclick = () => {
+  emergFlag.checked = false;
+  for (const [key, v] of Object.entries(sample)) {
+    if (form.elements[key]) form.elements[key].value = v;
+  }
+  exampleMode = true;
+  submitScore();
+};
+
+form.onsubmit = (e) => {
+  e.preventDefault();
+  submitScore();
+};
+
+fetch("/api/anemia/model").then((r) => r.json()).then((a) => {
+  if (a.report && a.report.threshold !== undefined) cutoff = a.report.threshold;
+  if (Array.isArray(a.fields) && Array.isArray(a.low) && Array.isArray(a.high)) {
+    a.fields.forEach((f, idx) => {
+      const hintEl = document.getElementById("hint-" + f);
+      if (hintEl && !["sex", "hypertension", "diabetes", "pregnant", "diagnosed"].includes(f)) {
+        hintEl.textContent = `Training range: ${a.low[idx]} – ${a.high[idx]}`;
+      }
+    });
+  }
+  const m = a.report.overall;
+  document.querySelector("#stats").textContent =
+    "AUROC " + m.auroc.toFixed(3) + " · Sensitivity " + (100 * m.sensitivity).toFixed(1) + "% · Specificity " + (100 * m.specificity).toFixed(1) + "%";
+  if (a.report.evaluation && document.querySelector("#population")) {
+    document.querySelector("#population").textContent =
+      a.report.evaluation + " · " + m.n + " records · Experimental cutoff " + a.report.threshold.toFixed(4);
+  }
+  const c = a.report.comparison;
+  if (c) {
+    document.querySelector("#stats").textContent +=
+      " at 0.50 (at " + c.threshold.toFixed(3) + ": sensitivity " + (100 * c.sensitivity).toFixed(1) + "%, specificity " + (100 * c.specificity).toFixed(1) + "%).";
+  }
+  if (a.report.without_cbc) {
+    const note = document.createElement("p");
+    note.style.marginTop = "6px";
+    note.textContent =
+      "Weighted PPV at cutoff: " + (100 * m.ppv).toFixed(1) + "%. AUROC without CBC: " + a.report.without_cbc.auroc.toFixed(3) + "; without dietary iron: " + a.report.without_iron.auroc.toFixed(3) + ".";
+    document.querySelector("#stats").append(note);
+  }
+  if (a.report.history_only) {
+    const note = document.createElement("p");
+    note.style.marginTop = "6px";
+    note.textContent =
+      "AUROC comparison — History alone: " + a.report.history_only.auroc.toFixed(3) + ", Labs alone: " + m.auroc.toFixed(3) + ", Combined: " + a.report.with_history.auroc.toFixed(3) + ".";
+    document.querySelector("#stats").append(note);
+  }
+});
+</script>
+<script src="/static/cloud-status.js"></script>
+</body>
+</html>

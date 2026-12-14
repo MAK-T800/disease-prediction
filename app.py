@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import sys
 from typing import Any
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, make_response, render_template, request
 
 BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
@@ -21,6 +22,32 @@ app = Flask(
 )
 
 _predictor: DiseasePredictor | None = None
+
+ALLOWED_ORIGINS = [
+    o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()
+]
+
+
+@app.before_request
+def _handle_cors_preflight() -> Any:
+    if request.method == "OPTIONS" and request.path.startswith("/api/"):
+        return make_response("", 204)
+    return None
+
+
+@app.after_request
+def _attach_cors_headers(response: Any) -> Any:
+    if request.path.startswith("/api/"):
+        origin = "*" if "*" in ALLOWED_ORIGINS else (
+            request.headers.get("Origin") if request.headers.get("Origin") in ALLOWED_ORIGINS else None
+        )
+        if origin:
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+            if origin != "*":
+                response.headers["Vary"] = "Origin"
+    return response
 
 
 def get_predictor() -> DiseasePredictor:
@@ -89,8 +116,10 @@ def api_predict() -> Any:
 if __name__ == "__main__":
     # Pre-warm predictor at server launch so first browser request is instant.
     p = get_predictor()
+    port = int(os.environ.get("PORT", "5000"))
+    host = os.environ.get("HOST", "127.0.0.1")
     print(
         f"MedPredict ML server ready: {len(p.label_encoder.classes_)} diseases, "
-        f"{len(p.feature_columns)} symptoms on http://127.0.0.1:5000"
+        f"{len(p.feature_columns)} symptoms on http://{host}:{port}"
     )
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host=host, port=port, debug=False)

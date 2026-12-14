@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MedPredict · Skin lesion classification</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+<header class="site-header" id="casebar">
+  <div class="wrap top">
+    <a class="brand" href="/">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#a8f0cd"/>
+        <path d="M4 19H11L15 9L20 27L24 15L27 19H32" fill="none" stroke="#0c3238" stroke-width="2.7" stroke-linejoin="round"/>
+      </svg>
+      MedPredict
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="/">← All Tools</a>
+      <a href="/symptoms" class="">Symptoms (66)</a>
+      <a id="caseReport" href="/#report">Case report</a>
+    </nav>
+    <div class="header-right">
+      <span id="caseNote" role="status" style="font-size:12.5px;color:#fff3c4"></span>
+      <button type="button" id="addCase" class="btn-save-report" hidden>Save to case report</button>
+      <span class="case-chip">Case: <strong id="caseId"></strong></span>
+    </div>
+  </div>
+</header>
+<div class="tool-strip-bar">
+  <nav class="wrap tool-strip" aria-label="Screening modules">
+    <a href="/symptoms" class="">Symptoms</a>
+    <span class="group-sep">Clinical</span>
+    <a href="/cardiac" class="">Heart</a>
+    <a href="/diabetes" class="">HbA1c</a>
+    <a href="/ckd" class="">Kidney</a>
+    <a href="/anemia" class="">Anemia</a>
+    <span class="group-sep">Stages</span>
+    <a href="/pediatric" class="">Pediatric</a>
+    <a href="/maternal" class="">Maternal</a>
+    <a href="/geriatric" class="">Geriatric</a>
+    <span class="group-sep">Signals</span>
+    <a href="/ecg" class="">ECG</a>
+    <a href="/eeg" class="">EEG</a>
+    <span class="group-sep">Imaging</span>
+    <a href="/xray" class="">Chest X-ray</a>
+    <a href="/skin" class="active">Skin</a>
+    <a href="/mri" class="">Brain MRI</a>
+  </nav>
+</div>
+<script src="/static/cases.js"></script>
+
+
+<style>
+.vision-canvases { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+.vision-canvases figure { margin: 0; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+.vision-canvases canvas { width: 100%; aspect-ratio: 1 / 1; background: #102426; border-radius: 8px; display: block; image-rendering: auto; }
+.vision-canvases figcaption { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 8px; }
+</style>
+
+<div class="wrap module-page">
+  <div class="module-header">
+    <span class="eyebrow">MEDICAL IMAGING CNN RESEARCH MODEL</span>
+    <h1>Skin lesion classification</h1>
+    <p>
+      Color dermoscopy images only — compares melanoma or basal cell carcinoma vs. selected benign lesions (regular smartphone photos are unsupported).
+      <span class="sub">(Screening aid, not a diagnosis. De-identified research examples only. No clinical use.)</span>
+    </p>
+  </div>
+
+  <div id="emergencyBanner" class="emergency-alert" role="alert" hidden>
+    Possible medical emergency. In India call <strong>112 immediately</strong> — do not delay emergency care for an image score.
+  </div>
+
+  <main class="module-grid">
+    <!-- LEFT: IMAGE SOURCE & CONTROLS -->
+    <section class="card-panel">
+      <h2>1. Image Source</h2>
+      <p class="sub">Select a held-out test image for instant analysis or inspect a de-identified local file.</p>
+
+      <div class="emergency-check-bar">
+        <label class="emergency-toggle-label">
+          <input type="checkbox" id="emergencyFlag">
+          Acute chest pain, facial droop, arm weakness, or speech trouble right now?
+        </label>
+        <span class="sub" style="font-size:12px">Call 112 if yes</span>
+      </div>
+
+      <label style="margin-bottom:12px">
+        Held-out public test example
+        <select id="example" style="display:block;width:100%;margin-top:6px">
+          
+          <option value="5">⚡ Melanocytic nevus</option>
+          
+          <option value="4">⚡ Melanoma</option>
+          
+          <option value="1">⚡ Basal cell carcinoma</option>
+          
+          <option value="local" disabled>Uploaded local image</option>
+        </select>
+      </label>
+
+      <details style="margin:14px 0;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface-alt)">
+        <summary style="cursor:pointer;font-size:13.5px;font-weight:600;color:var(--accent)">Or upload a de-identified PNG / JPEG</summary>
+        <div style="margin-top:10px">
+          <input type="file" id="file" accept="image/png,image/jpeg" style="width:100%;font-size:13px">
+          <small style="display:block;margin-top:6px">
+            Remove any patient text/overlays first (64×64 up to 16 MP, max 8 MB). Only resized 64×64 pixels are scored; nothing is stored.
+          </small>
+          <label id="confirmBox" hidden style="margin-top:10px;display:flex;align-items:center;gap:8px;font-size:13px">
+            <input type="checkbox" id="confirm">
+            I confirm this is a de-identified color dermoscopy image.
+          </label>
+        </div>
+      </details>
+
+      <div class="action-row">
+        <button id="run" type="button" style="flex:1">Analyze Image</button>
+      </div>
+      <div role="status" id="status" class="sub" style="margin-top:10px;font-weight:500"></div>
+
+      <details class="eval-details" style="margin-top:18px" open>
+        <summary>Held-Out Test Cohort &amp; Limitations</summary>
+        <div style="margin-top:10px;font-size:13.5px">
+          <p style="font-weight:600">
+            1192 test images · AUROC 0.923 · Sensitivity 89.5% · Specificity 81.5%
+          </p>
+          <div class="limitation-note">
+            Missed 12 of 114 positive images and flagged 199 of 1078 negative images at experimental cutoff 0.201.
+            Grouped by lesion ID. No external Indian clinical validation.
+          </div>
+          <p style="font-size:13px">
+            <a href="/api/skin/model" style="color:var(--accent);font-weight:600">Evaluation JSON</a> ·
+            <a href="https://medmnist.com/" style="color:var(--accent)">MedMNIST</a> · CC BY-NC 4.0
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- RIGHT: MODEL VIEW & ACTIVATION MAP -->
+    <section class="card-panel">
+      <h2>Model view</h2>
+      <div class="vision-canvases">
+        <figure>
+          <canvas width="64" height="64" id="input"></canvas>
+          <figcaption>Resized frame · 64 × 64</figcaption>
+        </figure>
+        <figure>
+          <canvas width="256" height="256" id="cam"></canvas>
+          <figcaption>Class Activation Heatmap (Amber)</figcaption>
+        </figure>
+      </div>
+
+      <div id="visualScore" class="visual-result-card" hidden>
+        <div class="score-top">
+          <div>
+            <span class="label">Melanoma or basal cell carcinoma Research Score</span>
+            <div class="score-big" id="scoreNum">0.000</div>
+          </div>
+          <span id="statusPill" class="score-status-pill">CNN Estimate</span>
+        </div>
+        <div class="gauge-track">
+          <div id="gaugeFill" class="gauge-fill" style="width:0%"></div>
+          <div class="gauge-cutoff" style="left:20.1%" title="Experimental threshold 0.201"></div>
+        </div>
+        <div class="gauge-legend">
+          <span>0.00</span>
+          <span>Experimental cutoff: 0.201</span>
+          <span>1.00</span>
+        </div>
+        <div class="inline-report-bar">
+          <span id="caseNoteInline" class="sub" style="font-weight:600;color:var(--accent)"></span>
+          <button type="button" id="addCaseInline" class="btn-save-report" hidden>Save to case report</button>
+        </div>
+      </div>
+
+      <output id="result" class="sr-output"></output>
+      <small style="display:block;margin-top:8px">
+        Amber highlights regions contributing positively relative to the output bias. Activation maps do not delineate exact clinical lesion borders.
+      </small>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id),
+  api = "/api/skin/",
+  chest = false,
+  targetLabel = "Melanoma or basal cell carcinoma";
+
+const ctx = $("input").getContext("2d", { willReadFrequently: true }),
+  heat = $("cam").getContext("2d");
+let pixels = null, version = 0, sourceId = 0;
+
+function reset() {
+  CaseLab.clear();
+  version++;
+  heat.clearRect(0, 0, 256, 256);
+  $("result").textContent = "";
+  $("visualScore").hidden = true;
+  const emergency = $("emergencyFlag").checked;
+  $("emergencyBanner").hidden = !emergency;
+  $("status").textContent = emergency ? "Possible emergency. Call 112 immediately." : "";
+  $("run").disabled = emergency || !pixels || (!$("confirmBox").hidden && !$("confirm").checked);
+  return emergency;
+}
+
+function overlay(map) {
+  heat.clearRect(0, 0, 256, 256);
+  heat.drawImage($("input"), 0, 0, 256, 256);
+  const patch = document.createElement("canvas");
+  patch.width = patch.height = 8;
+  const c = patch.getContext("2d"), peak = Math.max(0, ...map.flat());
+  if (!peak) return;
+  map.forEach((row, y) =>
+    row.forEach((v, x) => {
+      c.fillStyle = "rgba(255,147,0," + (0.82 * Math.max(v, 0)) / peak + ")";
+      c.fillRect(x, y, 1, 1);
+    })
+  );
+  heat.drawImage(patch, 0, 0, 256, 256);
+}
+
+async function runAnalysis() {
+  if (reset() || $("run").disabled) return;
+  const token = version;
+  $("status").textContent = "Analyzing image…";
+  try {
+    const response = await fetch(api + "predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pixels, modality: "color dermoscopy", chest_pain: false, stroke_signs: false }),
+    });
+    const r = await response.json();
+    if (token !== version) return;
+    $("status").textContent = r.message || "";
+    const isDemo = $("example").value !== "local";
+    CaseLab.offer(r.summary, isDemo);
+
+    if (r.score !== undefined) {
+      $("visualScore").hidden = false;
+      $("scoreNum").innerHTML = r.score.toFixed(3) + ' <small style="font-size:15px;font-weight:500;color:var(--muted)">/ 1.000</small>';
+      const pill = $("statusPill");
+      pill.textContent = r.status === "uncertain" ? "Near Cutoff (Uncertain)" : (isDemo ? "Demo Image" : "Uploaded Image");
+      pill.className = "score-status-pill" + (r.status === "uncertain" ? " uncertain" : "");
+      $("gaugeFill").style.width = Math.min(100, Math.max(1, r.score * 100)).toFixed(1) + "%";
+      $("result").textContent = targetLabel + " score · " + r.score.toFixed(3) + " / 1";
+      overlay(r.activation);
+    }
+  } catch {
+    if (token === version) $("status").textContent = "Score unavailable. Backend API may be waking up — retry in a moment.";
+  }
+}
+
+async function load(file) {
+  const id = ++sourceId;
+  pixels = null;
+  ctx.clearRect(0, 0, 64, 64);
+  $("confirmBox").hidden = !file;
+  $("confirm").checked = false;
+  reset();
+  try {
+    if (file && (file.size > 8000000 || !["image/jpeg", "image/png"].includes(file.type))) {
+      throw Error("Choose a PNG or JPEG up to 8 MB.");
+    }
+    const blob = file || (await (await fetch(api + "image/" + $("example").value)).blob());
+    const bmp = await createImageBitmap(blob);
+    if (id !== sourceId) {
+      bmp.close();
+      return;
+    }
+    const w = bmp.width, h = bmp.height, s = Math.min(w, h);
+    if (s < 64 || w * h > 16000000) {
+      bmp.close();
+      throw Error("Image must be at least 64×64 px and at most 16 MP.");
+    }
+    ctx.imageSmoothingQuality = "high";
+    if (chest) ctx.drawImage(bmp, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 64, 64);
+    else ctx.drawImage(bmp, 0, 0, 64, 64);
+    bmp.close();
+    const frame = ctx.getImageData(0, 0, 64, 64), d = frame.data, values = [];
+    let color = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] !== 255) throw Error("Use an opaque (non-transparent) image.");
+      color += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+      if (chest) {
+        const gray = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        d[i] = d[i + 1] = d[i + 2] = gray;
+        values.push(gray);
+      } else values.push(d[i], d[i + 1], d[i + 2]);
+    }
+    if (chest && color / 4096 > 8) throw Error("Expected a grayscale chest radiograph.");
+    ctx.putImageData(frame, 0, 0);
+    pixels = values;
+    reset();
+    // Auto-run immediately for public reference examples
+    if (!file && !$("emergencyFlag").checked) runAnalysis();
+  } catch (e) {
+    if (id === sourceId) {
+      ctx.clearRect(0, 0, 64, 64);
+      if (!reset()) $("status").textContent = "Unable to load image: " + e.message;
+    }
+  }
+}
+
+$("emergencyFlag").onchange = () => {
+  if (!reset() && pixels && $("confirmBox").hidden) runAnalysis();
+};
+$("confirm").onchange = () => {
+  if (!reset() && $("confirm").checked && pixels) runAnalysis();
+};
+$("example").onchange = () => {
+  $("file").value = "";
+  load();
+};
+$("file").onchange = () => {
+  const f = $("file").files[0];
+  if (f) {
+    $("example").value = "local";
+    load(f);
+  }
+};
+$("run").onclick = runAnalysis;
+load();
+</script>
+<script src="/static/cloud-status.js"></script>
+</body>
+</html>

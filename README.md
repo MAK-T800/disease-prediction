@@ -1,6 +1,6 @@
 # MedPredict ML — Multi-Category Disease Prediction & Clinical Triage
 
-**[Open the free MedPredict research demo](https://mak-t800.github.io/disease-prediction/)** | [Local Flask setup and study details](screening/README.md) | [Web build notes](pages_src/README.md)
+**[Open the free MedPredict research demo](https://mak-t800.github.io/disease-prediction/)** | [Split Cloud Deploy Guide (Vercel + Render / Railway)](DEPLOY.md) | [Local Flask setup and study details](screening/README.md) | [Web build notes](pages_src/README.md)
 
 Use fictional inputs only. The public site processes cases in the browser and is intended for noncommercial education. No diagnosis, clinical care or live monitoring. The browser version supports the symptom picker, twelve research models and Print / Save PDF. Free-text extraction, automated symptom triage and server-generated PDFs remain in the local app.
 

@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from pathlib import Path
 from catalogue import CATALOG,TAGS,summary
@@ -7,7 +8,7 @@ from flask import render_template_string
 PROJECT=Path(__file__).resolve().parents[1]
 sys.path.insert(1,str(PROJECT))
 import app as original
-from flask import Flask, send_file, jsonify, request, render_template
+from flask import Flask, send_file, jsonify, request, render_template, make_response
 import cardiac
 import mri
 from stages import STAGES
@@ -23,9 +24,38 @@ MODULES = {"cardiac": cardiac, "diabetes": diabetes, "ckd": ckd, "anemia": anemi
 NOTICE = "Screening aid, not a diagnosis. De-identified research examples only. No clinical use."
 
 
+ALLOWED_ORIGINS = [
+    o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()
+]
+
+
+def _cors_origin() -> str | None:
+    if "*" in ALLOWED_ORIGINS:
+        return "*"
+    origin = request.headers.get("Origin", "")
+    return origin if origin in ALLOWED_ORIGINS else None
+
+
+@app.before_request
+def handle_preflight():
+    if request.method == "OPTIONS" and request.path.startswith("/api/"):
+        resp = make_response("", 204)
+        return resp
+    return None
+
+
 @app.after_request
 def privacy(response):
     response.headers["Cache-Control"] = "no-store"
+    if request.path.startswith("/api/"):
+        origin = _cors_origin()
+        if origin:
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+            response.headers["Access-Control-Expose-Headers"] = "Content-Disposition"
+            if origin != "*":
+                response.headers["Vary"] = "Origin"
     return response
 
 
@@ -134,6 +164,8 @@ def predict(name):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5050, debug=False)
+    port = int(os.environ.get("PORT", "5050"))
+    host = os.environ.get("HOST", "127.0.0.1")
+    app.run(host=host, port=port, debug=False)
 
 

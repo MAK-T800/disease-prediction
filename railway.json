@@ -1,0 +1,12 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "buildCommand": "pip install --upgrade pip && pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 && pip install -r requirements.txt"
+  },
+  "deploy": {
+    "startCommand": "gunicorn --chdir screening --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT server:app",
+    "healthcheckPath": "/api/health",
+    "healthcheckTimeout": 300,
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

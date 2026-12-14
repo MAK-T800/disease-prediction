@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MedPredict · Research module</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+<header class="site-header" id="casebar">
+  <div class="wrap top">
+    <a class="brand" href="/">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#a8f0cd"/>
+        <path d="M4 19H11L15 9L20 27L24 15L27 19H32" fill="none" stroke="#0c3238" stroke-width="2.7" stroke-linejoin="round"/>
+      </svg>
+      MedPredict
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="/">← All Tools</a>
+      <a href="/symptoms" class="">Symptoms (66)</a>
+      <a id="caseReport" href="/#report">Case report</a>
+    </nav>
+    <div class="header-right">
+      <span id="caseNote" role="status" style="font-size:12.5px;color:#fff3c4"></span>
+      <button type="button" id="addCase" class="btn-save-report" hidden>Save to case report</button>
+      <span class="case-chip">Case: <strong id="caseId"></strong></span>
+    </div>
+  </div>
+</header>
+<div class="tool-strip-bar">
+  <nav class="wrap tool-strip" aria-label="Screening modules">
+    <a href="/symptoms" class="">Symptoms</a>
+    <span class="group-sep">Clinical</span>
+    <a href="/cardiac" class="">Heart</a>
+    <a href="/diabetes" class="">HbA1c</a>
+    <a href="/ckd" class="">Kidney</a>
+    <a href="/anemia" class="">Anemia</a>
+    <span class="group-sep">Stages</span>
+    <a href="/pediatric" class="">Pediatric</a>
+    <a href="/maternal" class="">Maternal</a>
+    <a href="/geriatric" class="">Geriatric</a>
+    <span class="group-sep">Signals</span>
+    <a href="/ecg" class="">ECG</a>
+    <a href="/eeg" class="">EEG</a>
+    <span class="group-sep">Imaging</span>
+    <a href="/xray" class="">Chest X-ray</a>
+    <a href="/skin" class="">Skin</a>
+    <a href="/mri" class="active">Brain MRI</a>
+  </nav>
+</div>
+<script src="/static/cases.js"></script>
+<style>
+#views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
+#views figure { margin: 0; background: #102124; border-radius: 12px; padding: 10px; text-align: center; color: #d8ece9; }
+#views canvas { display: block; width: 100%; aspect-ratio: 1 / 1; background: #0c1719; border-radius: 8px; image-rendering: pixelated; }
+#views figcaption { font-size: 12.5px; margin-top: 8px; font-weight: 600; }
+.mri-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.preset-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.preset-pill { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; }
+.preset-pill.active { background: var(--brand-dark); color: #fff; border-color: var(--brand-dark); }
+@media (max-width: 680px) { #views { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap module-page">
+  <div class="module-header">
+    <span class="eyebrow">NEUROIMAGING U-NET SEGMENTATION MODEL</span>
+    <h1>Brain MRI · FLAIR segmentation</h1>
+    <p>
+      Segment FLAIR hyperintensity regions on a single skull-stripped axial slice from the TCGA-LGG glioma study.
+      Slice masks highlight image regions only and cannot diagnose a brain tumor or establish tumor grade.
+      <span class="sub">(Screening aid, not a diagnosis. De-identified research examples only. No clinical use.)</span>
+    </p>
+  </div>
+
+  <div id="emergencyBanner" class="emergency-alert" role="alert" hidden>
+    Possible medical emergency. In India call <strong>112 immediately</strong> — do not delay emergency care for an analysis.
+  </div>
+
+  <main class="module-grid">
+    <!-- LEFT: MRI VIEWPORT -->
+    <section class="card-panel">
+      <div class="mri-toolbar">
+        <h2>1. Axial FLAIR Slice Viewer</h2>
+        <div class="preset-pills">
+          <button type="button" class="preset-pill active" data-sample="2">⚡ Mid-sized region</button>
+          <button type="button" class="preset-pill" data-sample="1">⚡ Large region</button>
+          <button type="button" class="preset-pill" data-sample="0">⚡ Empty mask</button>
+        </div>
+      </div>
+
+      <select id="sample" hidden>
+        <option value="2">Mid-sized reference region</option>
+        <option value="1">Large reference region</option>
+        <option value="0">Empty reference mask</option>
+        <option value="custom">Local image</option>
+      </select>
+
+      <div id="views">
+        <figure>
+          <canvas id="input" width="80" height="80"></canvas>
+          <figcaption>Input FLAIR (80×80)</figcaption>
+        </figure>
+        <figure>
+          <canvas id="pred" width="80" height="80"></canvas>
+          <figcaption>U-Net Mask (Amber)</figcaption>
+        </figure>
+        <figure>
+          <canvas id="ref" width="80" height="80"></canvas>
+          <figcaption id="legend">Manual Reference (Teal)</figcaption>
+        </figure>
+      </div>
+
+      <div class="heading" style="margin-top:10px">
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)">
+          Mask overlay opacity:
+          <input type="range" id="opacitySlider" min="20" max="95" value="70" style="width:110px;padding:0">
+        </label>
+        <a id="download" hidden download="flair-research-mask.png" style="font-size:13px;font-weight:600;color:var(--accent)">Download binary mask · PNG ↓</a>
+      </div>
+
+      <details style="margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface-alt)">
+        <summary style="cursor:pointer;font-size:13.5px;font-weight:600;color:var(--accent)">Upload custom skull-stripped axial FLAIR slice</summary>
+        <div style="margin-top:10px">
+          <input type="file" id="file" accept="image/png,image/jpeg" style="width:100%;font-size:13px">
+          <small style="display:block;margin-top:6px">
+            Requires a square, opaque grayscale skull-stripped axial FLAIR PNG/JPEG (80×80 to 4096×4096 px, max 8 MB) with no patient identifiers.
+          </small>
+          <label id="confirmBox" hidden style="margin-top:10px;display:flex;align-items:center;gap:8px;font-size:13px">
+            <input type="checkbox" id="confirm"> I confirm this is a de-identified, skull-stripped axial FLAIR slice.
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <!-- RIGHT: SEGMENTATION METRICS & VALIDATION -->
+    <section class="card-panel">
+      <div class="heading" style="margin-bottom:12px">
+        <h2>2. Slice Score &amp; Overlap</h2>
+        <button id="run" type="button" style="padding:8px 15px;font-size:13px" disabled>Analyze Slice</button>
+      </div>
+
+      <div class="emergency-check-bar">
+        <label class="emergency-toggle-label">
+          <input type="checkbox" id="emergencyFlag">
+          Acute chest pain, facial droop, arm weakness, or speech trouble right now?
+        </label>
+        <span class="sub" style="font-size:12px">Call 112 if yes</span>
+      </div>
+
+      <div role="status" id="status" class="sub" style="font-weight:500"></div>
+
+      <div id="visualMriScore" class="visual-result-card" hidden>
+        <div class="score-top">
+          <div>
+            <span class="label">Peak-16 Slice Abnormality Score</span>
+            <div class="score-big" id="mriScoreNum">0.000</div>
+          </div>
+          <span id="mriStatusPill" class="score-status-pill">Segmented</span>
+        </div>
+        <div class="gauge-track">
+          <div id="gaugeFill" class="gauge-fill" style="width:0%"></div>
+          <div class="gauge-cutoff" style="left:93.2%" title="Slice cutoff 0.932"></div>
+        </div>
+        <div class="gauge-legend">
+          <span>0.00</span>
+          <span>Slice cutoff: 0.932</span>
+          <span>1.00</span>
+        </div>
+        <p id="numbers" style="margin-top:12px;font-weight:650;color:var(--accent);font-size:14px"></p>
+
+        <div class="inline-report-bar">
+          <span id="caseNoteInline" class="sub" style="font-weight:600;color:var(--accent)"></span>
+          <button type="button" id="addCaseInline" class="btn-save-report" hidden>Save to case report</button>
+        </div>
+      </div>
+
+      <details class="eval-details" open>
+        <summary>Held-Out Evaluation &amp; Known Limitations</summary>
+        <div style="margin-top:10px;font-size:13.5px">
+          <p style="font-weight:600">
+            871 of 919 slices from 22 subjects · Mean positive Dice 0.645 · Slice AUROC 0.924
+          </p>
+          <p class="sub" style="margin-top:4px">
+            Sensitivity 89.3% · Specificity 78.8% at slice cutoff 0.932
+          </p>
+          <div class="limitation-note">
+            Missed 32 of 300 marked slices and drew false masks on 258 of 571 empty slices. An empty slice mask never rules out glioma. No external Indian validation.
+          </div>
+          <p style="font-size:13px">
+            <a href="/api/mri/model" style="color:var(--accent);font-weight:600">Evaluation JSON</a> ·
+            <a href="https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation" style="color:var(--accent)">Buda · TCGA-LGG</a> ·
+            <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color:var(--accent)">CC BY-NC-SA 4.0</a>
+          </p>
+        </div>
+      </details>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id),
+  ctx = (id) => $(id).getContext("2d", { willReadFrequently: true });
+let pixels = null, reference = null, lastPredMask = null, revision = 0, job = 0;
+
+function getAlpha() {
+  return (Number($("opacitySlider").value || 70) / 100).toFixed(2);
+}
+
+function paint(id, mask, rgb) {
+  const c = ctx(id);
+  c.clearRect(0, 0, 80, 80);
+  c.drawImage($("input"), 0, 0);
+  if (!mask) return;
+  c.fillStyle = `rgba(${rgb},${getAlpha()})`;
+  mask.forEach((v, i) => {
+    if (v) c.fillRect(i % 80, Math.floor(i / 80), 1, 1);
+  });
+}
+
+function clear() {
+  CaseLab.clear();
+  revision++;
+  lastPredMask = null;
+  ctx("pred").clearRect(0, 0, 80, 80);
+  $("download").hidden = true;
+  $("download").removeAttribute("href");
+  $("numbers").textContent = "";
+  $("visualMriScore").hidden = true;
+  const emergency = $("emergencyFlag").checked;
+  $("emergencyBanner").hidden = !emergency;
+  $("run").disabled = emergency || !pixels || (!$("confirmBox").hidden && !$("confirm").checked);
+  $("status").textContent = emergency ? "Possible emergency. Call 112 immediately." : "";
+  return emergency;
+}
+
+async function decode(blob) {
+  if (!["image/png", "image/jpeg"].includes(blob.type) || blob.size > 8000000) {
+    throw Error("Choose PNG or JPEG up to 8 MB.");
+  }
+  const bitmap = await createImageBitmap(blob);
+  if (bitmap.width !== bitmap.height || bitmap.width < 80 || bitmap.width > 4096) {
+    bitmap.close();
+    throw Error("Use a square image between 80×80 and 4096×4096 px.");
+  }
+  const c = document.createElement("canvas");
+  c.width = c.height = 80;
+  const g = c.getContext("2d");
+  g.imageSmoothingQuality = "high";
+  g.drawImage(bitmap, 0, 0, 80, 80);
+  bitmap.close();
+  const frame = g.getImageData(0, 0, 80, 80), d = frame.data, values = [];
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] !== 255 || Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 3) {
+      throw Error("Use an opaque grayscale MRI slice.");
+    }
+    values.push(d[i + 1]);
+  }
+  return { frame, values };
+}
+
+async function runSegmentation() {
+  if (clear() || $("run").disabled) return;
+  const ticket = revision;
+  $("status").textContent = "Segmenting slice…";
+  try {
+    const res = await fetch("/api/mri/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pixels, modality: "axial-flair", chest_pain: false, stroke_signs: false }),
+    });
+    const r = await res.json();
+    if (ticket !== revision) return;
+    $("status").textContent = r.message || "";
+    if (!r.mask) return;
+
+    const isDemo = $("sample").value !== "custom";
+    CaseLab.offer(r.summary, isDemo);
+
+    lastPredMask = r.mask;
+    paint("pred", r.mask, "255,168,25");
+    $("visualMriScore").hidden = false;
+    $("mriScoreNum").innerHTML = r.score.toFixed(3) + ' <small style="font-size:15px;font-weight:500;color:var(--muted)">/ 1.000</small>';
+    const pill = $("mriStatusPill");
+    pill.textContent = r.status === "uncertain" ? "Uncertain Slice" : (r.area > 0 ? `${r.area} px Marked` : "No Pixels Marked");
+    pill.className = "score-status-pill" + (r.status === "uncertain" ? " uncertain" : "");
+    $("gaugeFill").style.width = Math.min(100, Math.max(1, r.score * 100)).toFixed(1) + "%";
+
+    let detail = `${r.area} marked pixels on 80×80 grid`;
+    if (reference) {
+      const n = reference.reduce((a, v) => a + v, 0),
+        overlap = reference.reduce((a, v, i) => a + v * r.mask[i], 0);
+      detail += n ? ` · Dice overlap ${(2 * overlap / (r.area + n)).toFixed(3)}` : " · Empty manual reference mask";
+    }
+    $("numbers").textContent = detail;
+
+    const c = document.createElement("canvas");
+    c.width = c.height = 80;
+    const g = c.getContext("2d"), d = g.createImageData(80, 80);
+    r.mask.forEach((v, i) => d.data.set([255 * v, 255 * v, 255 * v, 255], i * 4));
+    g.putImageData(d, 0, 0);
+    $("download").href = c.toDataURL("image/png");
+    $("download").hidden = false;
+  } catch {
+    if (ticket === revision) $("status").textContent = "Analysis unavailable. Backend API may be waking up — retry in a moment.";
+  }
+}
+
+async function load(file) {
+  const ticket = ++job;
+  reference = null;
+  pixels = null;
+  $("confirmBox").hidden = !file;
+  $("confirm").checked = false;
+  clear();
+  for (const id of ["input", "ref"]) ctx(id).clearRect(0, 0, 80, 80);
+  $("legend").textContent = file ? "No manual reference" : "Manual Reference (Teal)";
+  try {
+    const index = $("sample").value;
+    const example = async (key) => decode(await (await fetch("/api/" + key + "/image/" + index)).blob());
+    const [image, manual] = file ? [await decode(file), null] : await Promise.all([example("mri"), example("mri-ref")]);
+    if (ticket !== job) return;
+    pixels = image.values;
+    ctx("input").putImageData(image.frame, 0, 0);
+    if (manual) {
+      reference = manual.values.map((v) => Number(v > 127));
+      paint("ref", reference, "0,215,184");
+    }
+    clear();
+    if (!file && !$("emergencyFlag").checked) runSegmentation();
+  } catch (e) {
+    if (ticket === job && !clear()) $("status").textContent = "Unable to load slice: " + e.message;
+  }
+}
+
+document.querySelectorAll("[data-sample]").forEach((btn) => {
+  btn.onclick = () => {
+    const val = btn.getAttribute("data-sample");
+    $("sample").value = val;
+    $("file").value = "";
+    document.querySelectorAll("[data-sample]").forEach((b) => b.classList.toggle("active", b === btn));
+    load();
+  };
+});
+
+$("file").onchange = () => {
+  const f = $("file").files[0];
+  if (f) {
+    $("sample").value = "custom";
+    document.querySelectorAll("[data-sample]").forEach((b) => b.classList.remove("active"));
+    load(f);
+  }
+};
+
+$("opacitySlider").oninput = () => {
+  if (lastPredMask) paint("pred", lastPredMask, "255,168,25");
+  if (reference) paint("ref", reference, "0,215,184");
+};
+
+$("emergencyFlag").onchange = () => {
+  if (!clear() && pixels && $("confirmBox").hidden) runSegmentation();
+};
+$("confirm").onchange = () => {
+  if (!clear() && $("confirm").checked && pixels) runSegmentation();
+};
+$("run").onclick = runSegmentation;
+load();
+</script>
+<script src="/static/cloud-status.js"></script>
+</body>
+</html>
