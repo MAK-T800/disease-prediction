@@ -227,6 +227,9 @@ def main() -> int:
 
     print(f"\nSaved model artifact to {MODELS_DIR / 'disease_model.joblib'}")
     print(f"Saved evaluation benchmarks to {MODELS_DIR / 'metrics.json'}")
+
+    from scripts.export_fast_model import main as export_fast_main
+    export_fast_main()
     return 0
 
 

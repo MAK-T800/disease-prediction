@@ -4,7 +4,7 @@
     "buildCommand": "pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt"
   },
   "deploy": {
-    "startCommand": "gunicorn --chdir screening --workers 1 --threads 2 --timeout 120 --bind 0.0.0.0:$PORT server:app",
+    "startCommand": "gunicorn --chdir screening --preload --workers 1 --threads 2 --timeout 120 --bind 0.0.0.0:$PORT server:app",
     "healthcheckPath": "/api/health",
     "healthcheckTimeout": 300,
     "restartPolicyType": "ON_FAILURE"

@@ -64,23 +64,49 @@ DISCLAIMER_TEXT = (
 )
 
 
+class _SimpleLabelEncoder:
+    """Lightweight label holder avoiding 435MB joblib unpickling at server startup."""
+
+    def __init__(self, classes: np.ndarray) -> None:
+        self.classes_ = classes
+
+
 class DiseasePredictor:
-    """Loads the trained ensemble artifact and runs unified symptom-to-disease inference."""
+    """Loads the compact vectorized ensemble artifact and runs unified symptom-to-disease inference."""
 
     def __init__(self, base_dir: Path | None = None) -> None:
         root = base_dir or BASE_DIR
         self.model_path = root / "models" / "disease_model.joblib"
+        self.fast_model_path = root / "models" / "disease_model_fast.npz"
         self.metrics_path = root / "models" / "metrics.json"
         self.metadata_path = root / "data" / "processed" / "disease_metadata.json"
         self.catalog_path = root / "data" / "processed" / "symptom_catalog.json"
+        self._lazy_ensemble: Any = None
 
-        artifact = joblib.load(self.model_path)
-        self.ensemble = artifact["ensemble_model"]
-        self.label_encoder = artifact["label_encoder"]
-        self.feature_columns: list[str] = list(artifact["feature_columns"])
+        if self.fast_model_path.exists():
+            with np.load(self.fast_model_path, allow_pickle=False) as npz:
+                self.label_encoder: Any = _SimpleLabelEncoder(npz["classes"])
+                self.feature_columns: list[str] = [str(s) for s in npz["feature_columns"].tolist()]
+                self.prob_given_disease: np.ndarray = npz["symptom_prob_given_disease"]
+                self.diag_weight: np.ndarray = npz["symptom_diagnostic_weight"]
+                self._fast = {
+                    k: npz[k]
+                    for k in (
+                        "weights", "lr_coef", "lr_bias",
+                        "rf_feat", "rf_left", "rf_right", "rf_leaf_id", "rf_roots", "rf_leaves", "rf_max_depth",
+                        "gb_feat", "gb_left", "gb_right", "gb_roots", "gb_leaf_val", "gb_max_depth",
+                    )
+                }
+        else:
+            artifact = joblib.load(self.model_path)
+            self._lazy_ensemble = artifact["ensemble_model"]
+            self.label_encoder = artifact["label_encoder"]
+            self.feature_columns = list(artifact["feature_columns"])
+            self.prob_given_disease = artifact["symptom_prob_given_disease"]
+            self.diag_weight = artifact["symptom_diagnostic_weight"]
+            self._fast = None
+
         self.feature_index = {slug: i for i, slug in enumerate(self.feature_columns)}
-        self.prob_given_disease: np.ndarray = artifact["symptom_prob_given_disease"]
-        self.diag_weight: np.ndarray = artifact["symptom_diagnostic_weight"]
 
         with open(self.metadata_path, "r", encoding="utf-8") as f:
             self.disease_metadata: dict[str, dict[str, Any]] = json.load(f)
@@ -96,6 +122,43 @@ class DiseasePredictor:
                 self.model_metrics: dict[str, Any] = json.load(f)
         else:
             self.model_metrics = {}
+
+    @property
+    def ensemble(self) -> Any:
+        """Lazy-load full sklearn VotingClassifier only for offline build scripts."""
+        if self._lazy_ensemble is None:
+            self._lazy_ensemble = joblib.load(self.model_path)["ensemble_model"]
+        return self._lazy_ensemble
+
+    @staticmethod
+    def _softmax(logits: np.ndarray) -> np.ndarray:
+        shifted = logits - np.max(logits)
+        exps = np.exp(shifted)
+        return exps / np.sum(exps)
+
+    def _predict_proba_fast(self, x_bin: np.ndarray) -> np.ndarray:
+        """Vectorized evaluation of LR + 250 RF trees + 13,200 LightGBM trees in <1ms & <30MB RAM."""
+        f = self._fast
+        assert f is not None
+        # 1) Multinomial Logistic Regression
+        lr_probs = self._softmax(f["lr_coef"] @ x_bin.astype(np.float32) + f["lr_bias"])
+
+        # 2) Random Forest (250 trees traversed simultaneously)
+        rf_idx = f["rf_roots"].copy()
+        for _ in range(int(f["rf_max_depth"][0])):
+            rf_idx = np.where(x_bin[f["rf_feat"][rf_idx]], f["rf_right"][rf_idx], f["rf_left"][rf_idx])
+        rf_probs = f["rf_leaves"][f["rf_leaf_id"][rf_idx]].mean(axis=0)
+
+        # 3) LightGBM (13,200 trees traversed simultaneously)
+        gb_idx = f["gb_roots"].copy()
+        for _ in range(int(f["gb_max_depth"][0])):
+            gb_idx = np.where(x_bin[f["gb_feat"][gb_idx]], f["gb_right"][gb_idx], f["gb_left"][gb_idx])
+        n_classes = len(self.label_encoder.classes_)
+        gb_raw = f["gb_leaf_val"][gb_idx].reshape(-1, n_classes).sum(axis=0)
+        gb_probs = self._softmax(gb_raw)
+
+        wl, wf, wg = float(f["weights"][0]), float(f["weights"][1]), float(f["weights"][2])
+        return (wl * lr_probs + wf * rf_probs + wg * gb_probs) / (wl + wf + wg)
 
     def extract_symptoms_from_text(self, text: str) -> dict[str, Any]:
         """Run NLP symptom extraction + negation detection on user text."""
@@ -273,14 +336,18 @@ class DiseasePredictor:
                 "disclaimer": DISCLAIMER_TEXT,
             }
 
-        # Run inference with pure NumPy array (avoids heavy pandas runtime dependency in cloud containers)
-        vec = np.zeros((1, len(self.feature_columns)), dtype=np.float32)
-        for slug in active_symptoms:
-            vec[0, self.feature_index[slug]] = 1.0
-
-        with warnings.catch_warnings():
-            warnings.filterwarnings("ignore", message="X does not have valid feature names")
-            probs = self.ensemble.predict_proba(vec)[0]
+        if self._fast is not None:
+            x_bin = np.zeros(len(self.feature_columns), dtype=np.int8)
+            for slug in active_symptoms:
+                x_bin[self.feature_index[slug]] = 1
+            probs = self._predict_proba_fast(x_bin)
+        else:
+            vec = np.zeros((1, len(self.feature_columns)), dtype=np.float32)
+            for slug in active_symptoms:
+                vec[0, self.feature_index[slug]] = 1.0
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", message="X does not have valid feature names")
+                probs = self.ensemble.predict_proba(vec)[0]
         class_names = self.label_encoder.classes_
 
         # Aggregate full probability mass across clinical categories

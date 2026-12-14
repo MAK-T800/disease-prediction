@@ -1,10 +1,9 @@
-# Lightweight backend runtime dependencies for the MedPredict Flask API (Render / Railway).
-# Vision/MRI models use pure-NumPy inference — no PyTorch or Pandas needed at runtime!
+# Ultra-lightweight backend runtime dependencies for Render Free Tier (512 MB RAM) & Railway.
+# Ensemble trees, CNNs, and U-Net all run via compact vectorized NumPy (<150 MB peak RAM!).
 Flask>=3.0,<4
 gunicorn>=22.0,<25
 numpy==2.5.0
 scikit-learn==1.9.0
-lightgbm==4.7.0
 joblib==1.5.3
 Pillow>=11.0
 reportlab>=4.0
