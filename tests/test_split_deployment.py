@@ -60,6 +60,15 @@ class TestSplitDeployment(unittest.TestCase):
         ):
             self.assertTrue((pub / rel).exists(), f"Missing static asset: {rel}")
 
+        # Ensure .vercelignore never uses unanchored 'static/' which would exclude public/static/!
+        ignore_lines = [
+            ln.strip()
+            for ln in (BASE_DIR / ".vercelignore").read_text(encoding="utf8").splitlines()
+            if ln.strip() and not ln.strip().startswith("#")
+        ]
+        self.assertNotIn("static/", ignore_lines, "Unanchored 'static/' in .vercelignore breaks public/static/!")
+        self.assertIn("/static/", ignore_lines)
+
     def test_vercel_node_proxy_handler_end_to_end(self) -> None:
         # Execute api/[...path].js directly in Node against a local loopback mock backend.
         node_test = r"""
