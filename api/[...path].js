@@ -5,6 +5,7 @@
  */
 
 const ALLOWED_METHODS = new Set(["GET", "POST", "OPTIONS"]);
+const DEFAULT_BACKEND_URL = "https://medpredict-api-jtvh.onrender.com";
 
 function normalizeBackendBase(raw) {
   if (!raw || typeof raw !== "string") return null;
@@ -41,7 +42,9 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const backendBase = normalizeBackendBase(process.env.BACKEND_URL);
+  const rawBackend =
+    process.env.BACKEND_URL === undefined ? DEFAULT_BACKEND_URL : process.env.BACKEND_URL;
+  const backendBase = normalizeBackendBase(rawBackend);
   if (!backendBase) {
     res.status(503).json({
       error: "BACKEND_URL environment variable is not configured in Vercel Project Settings.",

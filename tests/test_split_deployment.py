@@ -94,8 +94,8 @@ function makeRes() {
 }
 
 (async () => {
-  // 1) Missing BACKEND_URL -> 503
-  delete process.env.BACKEND_URL;
+  // 1) Explicitly empty BACKEND_URL -> 503
+  process.env.BACKEND_URL = '';
   let r1 = makeRes();
   await handler({ method: 'GET', url: '/api/health', headers: {} }, r1);
   assert.strictEqual(r1._status, 503);

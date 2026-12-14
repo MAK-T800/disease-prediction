@@ -30,9 +30,7 @@ This repository is pre-configured for **Split Deployment**:
 
 1. Go to [Vercel](https://vercel.com/new) -> **Import Git Repository** -> select `MAK-T800/disease-prediction`.
 2. Leave **Root Directory** as `./` and **Framework Preset** as **Other** (Vercel automatically reads [`vercel.json`](vercel.json) and [`.vercelignore`](.vercelignore)).
-3. Under **Environment Variables**, add:
-   - **Name:** `BACKEND_URL`
-   - **Value:** Your Render or Railway URL from Step 1 (no trailing slash, e.g., `https://medpredict-api.onrender.com`)
+3. `api/[...path].js` is already pre-configured with your Render backend (`https://medpredict-api-jtvh.onrender.com`) as its default fallback. You can optionally override it anytime under **Environment Variables** (`BACKEND_URL`).
 4. Click **Deploy**.
 
 Once deployed:
